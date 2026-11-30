@@ -45,6 +45,32 @@ const rules: KarabinerRules[] = [
       },
     ],
   },
+  {
+    description: "Dictation: Control + Command -> Fn (for Superwhisper)",
+    manipulators: [
+      {
+        type: "basic",
+        from: {
+          simultaneous: [
+            { key_code: "left_control" },
+            { key_code: "left_command" },
+          ],
+          simultaneous_options: {
+            key_down_order: "insensitive",
+            detect_key_down_uninterruptedly: true,
+          },
+          modifiers: {
+            optional: ["any"],
+          },
+        },
+        to: [
+          {
+            key_code: "fn",
+          },
+        ],
+      },
+    ],
+  },
   // Define the Hyper key itself
   {
     description: "Hyper Key (⌃⌥⇧⌘)",
