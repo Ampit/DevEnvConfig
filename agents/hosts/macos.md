@@ -1,7 +1,6 @@
 ## Mac interface and shared Devbox records
 
-Work Mac is the work interface; Personal Mac is the personal interface.
-Development compute, builds, tests, app servers, and agents stay on Devbox.
+Work Mac handles work projects and Personal Mac handles personal projects.
 Mac administration and explicitly authorized Mac-only tools use existing SSH.
 Fleet's local mirror is `{{HOME}}/workspace/fleet`; read its access and
 cross-machine thread docs before rediscovering routes or requesting pairing.

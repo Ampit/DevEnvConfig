@@ -59,6 +59,16 @@ personal instruction files or setup pointers to client code for this workflow.
   Keep handoff documents and detailed evidence optional; never require the user
   to read a long document to understand a proposal or approve the next step.
 
+## Development placement
+
+Use T3 Auto balance for new development threads in registered projects. Work
+projects can run on Work Mac or Devbox. Personal projects can run on Personal Mac
+or Devbox. Register each project only on hosts appropriate for its work. T3 can
+balance projects with matching repository identities on connected hosts. Keep
+eligible machines on Normal during the trial. Check the selected host before
+starting an unregistered project or a scratch thread. Continue existing threads
+on their owning host. See Fleet's `docs/daily-workflow.md`.
+
 ## Terminals and command execution
 
 Rex connects all three hosts. Read Fleet's `docs/rex.md` for destinations,
@@ -73,7 +83,7 @@ Use returned session/block IDs, preserve focus, and create a separate task-owned
 session when no existing terminal was requested. Never type into a busy or
 unrelated pane, expose secrets in captured output, or restart Rex to fix a route.
 Close only temporary sessions created for the current check. This does not
-change the Devbox compute boundary or authorize new access or background work.
+change a thread's execution host or authorize new access or background work.
 
 ## Cross-machine threads
 

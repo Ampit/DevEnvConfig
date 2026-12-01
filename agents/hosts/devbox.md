@@ -1,6 +1,6 @@
 ## Devbox records and execution
 
-Development compute, builds, tests, app servers, and agents run on Devbox.
+Devbox can run both work and personal projects.
 Mac administration and explicitly authorized Mac-only tools use the existing
 `work-mac` / `personal-mac` SSH routes. Preserve host-key checks and credentials.
 Fleet's checkout is `{{HOME}}/workspace/personal/fleet`; consult its access and
