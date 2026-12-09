@@ -82,6 +82,39 @@ class AgentGuidanceSafety(unittest.TestCase):
     def desired(self, host='devbox'):
         return sync.desired_agent_rules(self.repo, self.home, host)
 
+    def test_rules_only_uses_published_ref_and_preserves_exact_appendix(self):
+        first = sync.synchronize_rules_only(self.repo, self.home, 'work-mac', 'HEAD')
+        self.assertEqual(first['agent_state'], 'current')
+        claude = self.home / '.claude/CLAUDE.md'
+        original = claude.read_bytes()
+        appendix = b'\n# Private local note\n'
+        claude.write_bytes(original + appendix)
+        for folder in ('.config/opencode', '.pi/agent', '.copilot', '.cursor'):
+            (self.home / folder).mkdir(parents=True)
+        workflow = self.repo / 'agents/workflow.md'
+        workflow.write_text('# Workflow\n\n- **Register temporary artifacts you create.** Use {{HOME}}/.local/bin/fleet artifact.\n')
+        sync.git(self.repo, 'add', 'agents/workflow.md')
+        sync.git(self.repo, 'commit', '-m', 'published guidance')
+        workflow.write_text('dirty live file not published\n')
+        kept = sync.synchronize_rules_only(self.repo, self.home, 'work-mac', 'HEAD', preserve_appends=True)
+        self.assertEqual(kept['agent_state'], 'current')
+        self.assertEqual(kept['agent_updated_files'], 8)
+        for path in ('.config/opencode/AGENTS.md', '.pi/agent/AGENTS.md',
+                     '.copilot/copilot-instructions.md', '.cursor/rules/fleet-artifacts.mdc',
+                     '.codex/AGENTS.md', '.claude/CLAUDE.md', '.gemini/GEMINI.md', 'AGENTS.md'):
+            self.assertIn(b'fleet artifact', (self.home / path).read_bytes(), path)
+        self.assertTrue(claude.read_bytes().endswith(appendix))
+        self.assertEqual(workflow.read_text(), 'dirty live file not published\n')
+        self.assertEqual(sync.synchronize_rules_only(self.repo, self.home, 'work-mac', 'HEAD')['agent_updated_files'], 0)
+
+    def test_rules_only_blocks_non_append_mutation(self):
+        sync.synchronize_rules_only(self.repo, self.home, 'devbox', 'HEAD')
+        claude = self.home / '.claude/CLAUDE.md'
+        claude.write_bytes(b'edited prefix\n' + claude.read_bytes())
+        report = sync.synchronize_rules_only(self.repo, self.home, 'devbox', 'HEAD', preserve_appends=True)
+        self.assertEqual(report['agent_state'], 'needs-attention')
+        self.assertTrue(claude.read_bytes().startswith(b'edited prefix\n'))
+
     def test_host_rendering_and_allowlist(self):
         linux = self.desired()
         mac = self.desired('work-mac')

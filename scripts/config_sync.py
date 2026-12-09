@@ -107,11 +107,14 @@ def desired_linux(repo):
     return mapping
 
 
-def desired_agent_rules(repo, home, host):
+def desired_agent_rules(repo, home, host, ref=None):
     """Render only the versioned, non-secret workflow into global entry points."""
     if host not in ('devbox', 'work-mac', 'personal-mac'):
         raise RuntimeError('Unknown guidance host: ' + host)
-    files = set(git(repo, 'ls-files').splitlines())
+    files = set(git(repo, 'ls-files').splitlines()) if ref is None else {
+        line.split('\t', 1)[1] for line in git(repo, 'ls-tree', '-r', ref, '--', 'agents').splitlines()
+        if line.startswith(('100644 blob ', '100755 blob '))
+    }
     source = 'agents/workflow.md'
     if source not in files:
         return {}
@@ -119,9 +122,10 @@ def desired_agent_rules(repo, home, host):
     sections = []
     for name in (source, host_source):
         p = repo / name
-        if name not in files or p.is_symlink() or not p.is_file():
+        if name not in files or (ref is None and (p.is_symlink() or not p.is_file())):
             raise RuntimeError('Guidance source must be a tracked regular file: ' + name)
-        text = p.read_text()
+        text = p.read_text() if ref is None else subprocess.check_output(
+            ['git', '-C', str(repo), 'show', ref + ':' + name], text=True)
         if not text.strip():
             raise RuntimeError('Empty guidance source: ' + name)
         sections.append(text.rstrip())
@@ -135,7 +139,21 @@ def desired_agent_rules(repo, home, host):
     for profile in ('.claude-speer', '.claude-personal'):
         if target(home, profile).is_dir():
             names.append(profile + '/CLAUDE.md')
+    for directory, name in (
+        ('.config/opencode', 'AGENTS.md'),
+        ('.pi/agent', 'AGENTS.md'),
+        ('.copilot', 'copilot-instructions.md'),
+    ):
+        if target(home, directory).is_dir():
+            names.append(directory + '/' + name)
     rendered = {name: text.encode() for name in names}
+    artifact_rule = next((part for part in text.split('\n- ')
+                          if part.startswith('**Register temporary artifacts you create.**')), '')
+    artifact_rule = artifact_rule.split('\n\n', 1)[0].replace('\n  ', '\n')
+    if artifact_rule and target(home, '.cursor').is_dir():
+        rendered['.cursor/rules/fleet-artifacts.mdc'] = (
+            '---\ndescription: Fleet temporary artifact ownership\nalwaysApply: true\n---\n\n'
+            + artifact_rule + '\n').encode()
     # T3/ancestor discovery can include ~/AGENTS.md as well as the provider's
     # native global file. Keep one full copy per provider and a small fallback.
     rendered['AGENTS.md'] = (
@@ -147,26 +165,83 @@ def desired_agent_rules(repo, home, host):
         'If the shared workflow is already in context, do not load another copy.\n'
         'Otherwise read ' + str(home / '.claude/CLAUDE.md') + ' once, including\n'
         'when using a provider without a native global instructions file.\n'
+        + ('Register temporary outputs with ' + str(home / '.local/bin/fleet') + ' artifact.\n'
+           'Record the owner, project and purpose. Use close or retain at handoff.\n' if artifact_rule else '') +
         'Edit DevEnvConfig agents/workflow.md and agents/hosts/; Fleet sync\n'
         'generates these installed files. Do not edit them directly.\n'
     ).encode()
     return rendered
 
 
-def synchronize_agent_rules(repo, home, host, old, report, state, commit):
-    desired = desired_agent_rules(repo, home, host)
+def matching_prefix(data, expected):
+    """Find an exact previously managed prefix without trusting edited instructions."""
+    if len(data) > 262144:
+        return None
+    h = hashlib.sha256()
+    size = 0
+    for line in data.splitlines(keepends=True):
+        h.update(line)
+        size += len(line)
+        if h.hexdigest() == expected:
+            return size
+    return None
+
+
+def synchronize_agent_rules(repo, home, host, old, report, state, commit, ref=None, preserve_appends=False):
+    desired = desired_agent_rules(repo, home, host, ref)
     if not desired and not old.get('agent_managed'):
         return
-    batch = changes(home, desired, old.get('agent_managed', {}))
+    previous = dict(old.get('agent_managed', {}))
+    base_lengths = {name: len(data) for name, data in desired.items()}
+    for name in desired.keys() & previous.keys():
+        before = current(target(home, name))
+        if before is None:
+            continue
+        actual = digest(before)
+        if actual == previous[name]:
+            size = old.get('agent_base_lengths', {}).get(name, len(before))
+        elif preserve_appends:
+            prefix = matching_prefix(before, previous[name])
+            if prefix is None:
+                continue
+            size = old.get('agent_base_lengths', {}).get(name, prefix)
+            previous[name] = actual
+        else:
+            continue
+        desired[name] += before[size:]
+    batch = changes(home, desired, previous)
     if batch:
         # Drift checks run again immediately before the existing backup/apply path.
-        batch = changes(home, desired, old.get('agent_managed', {}))
+        batch = changes(home, desired, previous)
         backup = state / 'backups' / ('agents-' + datetime.datetime.now().strftime('%Y%m%dT%H%M%S%f'))
         apply_files(home, batch, backup)
         report['agent_backup'] = str(backup)
     report.update(agent_applied_commit=commit,
                   agent_managed={name: digest(data) for name, data in desired.items()},
+                  agent_base_lengths=base_lengths,
                   agent_updated_files=len(batch))
+
+
+def synchronize_rules_only(repo, home, host, ref, preserve_appends=False):
+    state = home / '.local/state/fleet/config'
+    state.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with (state / 'lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return {'agent_state': 'busy'}
+        status_path = state / 'status.json'
+        old = json.loads(status_path.read_text()) if status_path.exists() else {}
+        report = dict(old)
+        try:
+            commit = git(repo, 'rev-parse', '--verify', ref + '^{commit}')
+            synchronize_agent_rules(repo, home, host, old, report, state, commit,
+                                    ref=commit, preserve_appends=preserve_appends)
+            report.update(agent_state='current', agent_reason='Published guidance applied')
+        except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
+            report.update(agent_state='needs-attention', agent_reason=str(exc))
+        atomic(status_path, json.dumps(report, indent=2).encode())
+        return report
 
 
 def changes(home, desired, previous, bootstrap=False):
@@ -272,7 +347,8 @@ def synchronize(repo, home, host, bootstrap=False, fetch=True):
         status_path = state / 'status.json'
         old = json.loads(status_path.read_text()) if status_path.exists() else {}
         report = {k: old[k] for k in ['applied_commit', 'managed', 'backup',
-                                    'agent_applied_commit', 'agent_managed', 'agent_backup'] if k in old}
+                                    'agent_applied_commit', 'agent_managed', 'agent_backup',
+                                    'agent_base_lengths', 'agent_state', 'agent_reason'] if k in old}
         report.update(host=host, checked_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
         try:
             if fetch:
@@ -345,6 +421,7 @@ def synchronize(repo, home, host, bootstrap=False, fetch=True):
                     report.update(state='current', applied_commit=desired_commit, managed={p:digest(data) for p,data in desired.items()}, reason=f'{len(batch)} configuration files updated')
             if report.get('state') == 'current':
                 synchronize_agent_rules(repo, home, host, old, report, state, desired_commit)
+                report.update(agent_state='current', agent_reason='Published guidance applied')
         except Exception as exc:
             report.update(state='needs-attention', reason=str(exc))
         atomic(status_path, json.dumps(report, indent=2).encode())

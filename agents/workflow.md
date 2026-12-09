@@ -32,6 +32,17 @@ personal instruction files or setup pointers to client code for this workflow.
   in the handoff; release or stop it when that review ends. Never infer that a
   process is abandoned from its name or age. Unregistered processes are reported,
   never automatically stopped. T3's own preview/browser sessions remain app-owned.
+- **Register temporary artifacts you create.** Use `{{HOME}}/.local/bin/fleet artifact`
+  on the host where they live. Register dedicated build outputs, test exports,
+  scratch data, and disposable Docker volumes when you create them. Record the
+  actual owner thread or harness session ID, project, and short purpose. Use
+  `volume-create` for isolated test volumes so Docker gets the same labels.
+  Pass the returned name into test tooling instead of letting it create
+  anonymous volumes. Register dedicated outputs created indirectly by tools too. Do not
+  tag existing, shared, production, or unowned data. At handoff, mark finished
+  artifacts `close` for review, or `retain` if needed again. Leave ongoing work
+  active. Include artifact IDs and any registration failure in the handoff.
+  Weekly reporting is read-only, and closing an artifact never approves deletion.
 - **Keep shared state current.** Before substantial work and at handoff, read
   and update the project's status record: timestamp, objective, owner/thread,
   active operation, PR/commit, deployment, next action, blocker, and approval

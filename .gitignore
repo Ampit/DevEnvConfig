@@ -107,6 +107,7 @@ __pycache__/
 /cliamp/
 
 /opencode/service.json
+/opencode/AGENTS.md
 
 # Fleet host identity is machine-local.
 /fleet/
