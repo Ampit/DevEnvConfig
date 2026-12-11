@@ -10,7 +10,7 @@ type CommandBinding = {
 
 const bindings: CommandBinding[] = [
   {
-    command: "open https://devbox.tailf10b28.ts.net:8448",
+    command: "open -a 'Rakazo.app'",
     key: "f19",
     modifiers: ["left_control", "left_option", "left_shift"],
     receiverModifiers: ["ctrl", "alt", "shift"]
