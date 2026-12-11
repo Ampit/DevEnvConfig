@@ -14,6 +14,7 @@ Hyper means holding Caps Lock. For a layer sequence, keep Caps Lock and the laye
 | Hyper + S, then B | Toggle the Fleet stats bar on the focused Mac |
 | Hyper + A | Unassigned, reserved for a future shortcut |
 | Hyper + O, then 3 | Open T3 Code Nightly from Daily apps |
+| Hyper + O, then R | Open Rakazo in the default browser. Tailscale must be connected. |
 | Hyper + V, then H/J/K/L | Arrow keys: left/down/up/right |
 | Hyper + V, then U/I | Page down/up |
 | Hyper + V, then N/M | Scroll down/up |

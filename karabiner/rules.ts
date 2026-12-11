@@ -195,6 +195,7 @@ const rules: KarabinerRules[] = [
       l: app("Linear"),
       m: app("Spotify"),
       n: app("Notion"),
+      r: { ...open("https://devbox.tailf10b28.ts.net:8448"), description: "Open Rakazo" },
       s: app("Slack"),
       t: app("Rex Beta"),
       u: app("PgAdmin 4"),
