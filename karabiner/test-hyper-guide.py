@@ -43,6 +43,15 @@ class LocalKeyboardTest(unittest.TestCase):
             self.assertEqual(work_result.returncode, 0, work_result.stderr)
             personal_config = json.loads((personal_dir / 'karabiner.json').read_text())
             work_config = json.loads((work_dir / 'karabiner.json').read_text())
+            profile = personal_config['profiles'][0]
+            self.assertIn({
+                'identifiers': {'is_pointing_device': True, 'vendor_id': 9390, 'product_id': 6256},
+                'ignore': False,
+            }, profile['devices'])
+            self.assertIn(
+                {'type': 'basic', 'from': {'pointing_button': 'button5'}, 'to': []},
+                [m for rule in profile['complex_modifications']['rules'] for m in rule['manipulators']],
+            )
             expected = copy.deepcopy(personal_config)
             removed = 0
             for profile in expected['profiles']:

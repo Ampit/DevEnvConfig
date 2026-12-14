@@ -434,6 +434,17 @@ fs.writeFileSync(
       profiles: [
         {
           name: "Default",
+          // Enable the button 5 rule on the Rapoo USB mouse interface only.
+          devices: [
+            {
+              identifiers: {
+                is_pointing_device: true,
+                vendor_id: 9390,
+                product_id: 6256,
+              },
+              ignore: false,
+            },
+          ],
           virtual_hid_keyboard: { keyboard_type_v2: "ansi" },
           complex_modifications: {
             rules: routeCommands(rules),
