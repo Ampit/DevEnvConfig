@@ -166,7 +166,7 @@ def desired_agent_rules(repo, home, host, ref=None):
         'Otherwise read ' + str(home / '.claude/CLAUDE.md') + ' once, including\n'
         'when using a provider without a native global instructions file.\n'
         + ('Register temporary outputs with ' + str(home / '.local/bin/fleet') + ' artifact.\n'
-           'Record the owner, project and purpose. Use close or retain at handoff.\n' if artifact_rule else '') +
+           'Remove only your own verified disposable scratch before handoff. Preserve evidence and report leftovers.\n' if artifact_rule else '') +
         'Edit DevEnvConfig agents/workflow.md and agents/hosts/; Fleet sync\n'
         'generates these installed files. Do not edit them directly.\n'
     ).encode()

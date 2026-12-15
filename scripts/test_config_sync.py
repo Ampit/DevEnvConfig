@@ -92,7 +92,7 @@ class AgentGuidanceSafety(unittest.TestCase):
         for folder in ('.config/opencode', '.pi/agent', '.copilot', '.cursor'):
             (self.home / folder).mkdir(parents=True)
         workflow = self.repo / 'agents/workflow.md'
-        workflow.write_text('# Workflow\n\n- **Register temporary artifacts you create.** Use {{HOME}}/.local/bin/fleet artifact.\n')
+        workflow.write_text('# Workflow\n\n- **Register temporary artifacts you create.** Use {{HOME}}/.local/bin/fleet artifact.\n  Verify removal with record-removed.\n')
         sync.git(self.repo, 'add', 'agents/workflow.md')
         sync.git(self.repo, 'commit', '-m', 'published guidance')
         workflow.write_text('dirty live file not published\n')
@@ -103,6 +103,8 @@ class AgentGuidanceSafety(unittest.TestCase):
                      '.copilot/copilot-instructions.md', '.cursor/rules/fleet-artifacts.mdc',
                      '.codex/AGENTS.md', '.claude/CLAUDE.md', '.gemini/GEMINI.md', 'AGENTS.md'):
             self.assertIn(b'fleet artifact', (self.home / path).read_bytes(), path)
+        self.assertIn(b'own verified disposable scratch', (self.home / 'AGENTS.md').read_bytes())
+        self.assertIn(b'record-removed', (self.home / '.cursor/rules/fleet-artifacts.mdc').read_bytes())
         self.assertTrue(claude.read_bytes().endswith(appendix))
         self.assertEqual(workflow.read_text(), 'dirty live file not published\n')
         self.assertEqual(sync.synchronize_rules_only(self.repo, self.home, 'work-mac', 'HEAD')['agent_updated_files'], 0)

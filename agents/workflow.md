@@ -33,16 +33,24 @@ personal instruction files or setup pointers to client code for this workflow.
   process is abandoned from its name or age. Unregistered processes are reported,
   never automatically stopped. T3's own preview/browser sessions remain app-owned.
 - **Register temporary artifacts you create.** Use `{{HOME}}/.local/bin/fleet artifact`
-  on the host where they live. Register dedicated build outputs, test exports,
-  scratch data, and disposable Docker volumes when you create them. Record the
-  actual owner thread or harness session ID, project, and short purpose. Use
-  `volume-create` for isolated test volumes so Docker gets the same labels.
-  Pass the returned name into test tooling instead of letting it create
-  anonymous volumes. Register dedicated outputs created indirectly by tools too. Do not
-  tag existing, shared, production, or unowned data. At handoff, mark finished
-  artifacts `close` for review, or `retain` if needed again. Leave ongoing work
-  active. Include artifact IDs and any registration failure in the handoff.
-  Weekly reporting is read-only, and closing an artifact never approves deletion.
+  on the owning host. Register dedicated scratch, builds and test exports at
+  creation with your real thread or harness session ID, project and purpose.
+  Include indirect outputs. Never register existing, shared, production or unowned
+  data. Keep disposable files separate from review evidence.
+  For isolated Docker tests use `volume-create` and pass the returned volume name.
+  Before handoff, including after failures, stop your temporary processes and
+  remove your own reproducible scratch from this task once verification ends.
+  Include temporary dependency copies, build caches and isolated test devices
+  created solely for the run. Verify ownership, identity and absence of live
+  users first. Never follow symlinks, sweep shared directories or remove other
+  sessions’ work. Preserve source, user data, credentials, shared caches, releases,
+  evidence, active work and anything uncertain. Existing holds and explicit
+  approval requirements still apply. This rule does not authorize volume deletion.
+  Verify removal and use `record-removed --owner-thread ID ARTIFACT_ID` for each
+  fully removed registration. Use `retain` for needed items, leave live work
+  active and use `close` for finished leftovers awaiting review. Report IDs,
+  failures, remaining sizes and reasons. Closing never authorizes deletion.
+  Weekly reporting stays read-only.
 - **Keep shared state current.** Before substantial work and at handoff, read
   and update the project's status record: timestamp, objective, owner/thread,
   active operation, PR/commit, deployment, next action, blocker, and approval
