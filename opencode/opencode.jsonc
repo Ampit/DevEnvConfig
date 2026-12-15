@@ -50,6 +50,7 @@
         "beam-contributor": { "disabled": true },
         "deepseek-v4-pro": { "disabled": true },
         "deepseek-v4.1-flash": { "disabled": true },
+        "gemini-4-argon": { "disabled": true },
         "glm-5.3": { "disabled": true },
         "glm-5.3-flash": { "disabled": true },
         "gpt-5.6-luna": { "disabled": true },
