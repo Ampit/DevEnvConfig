@@ -6,10 +6,14 @@ Hold Caps Lock for 500 ms to see the available shortcuts. Hold a group key such 
 
 ## Optional skills reference
 
-When `~/.config/local/skills.html` points to a local reference page, hold Caps Lock
-and click **Skills** in the bottom right of the visible guide. The page opens in
-the default browser. Without a local page the footer shows the shortcut count.
-The page stays outside this repository.
+Hold Caps Lock until the root panel appears. Keep holding it and tap Right for
+Skills. Left and Right change groups, Up and Down show examples, and releasing
+Caps closes the panel. These keys apply only while the root or skills panel is
+visible. Browsing leaves the foreground application in place and runs no prompts.
+
+The optional `~/.config/local/skills.json` contains a list of groups with a
+`title` and up to ten `items`, each with a `name`, `goal` and `example`.
+Without a valid local catalog, the regular shortcut guide works as before.
 
 ## Current shortcuts
 

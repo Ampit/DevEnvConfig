@@ -23,19 +23,49 @@ m.event('o','up');flush();assert(not visible,'late layer release must not reopen
 m.event('root','up');m.event('root','down');flush();assert(visible,'next hold must show guide again')
 m.event('root','up');flush();assert(not visible,'normal release must dismiss')
 m.event('root','down');if inputCallback then inputCallback({getType=function() return 2 end}) end;flush();assert(not visible,'click must cancel pending guide')
-local opened=0
-hs.fs.attributes=function(path) if path:match('/local/skills.html$') then return 'file' end end
-hs.task={new=function(bin,callback,args)
-  assert(bin=='/usr/bin/open' and args[1]:match('/local/skills.html$'))
-  return {start=function() opened=opened+1; callback(0) end}
-end}
-local function click(x,y)
-  return inputCallback({getType=function() return 2 end,location=function() return {x=x,y=y} end})
-end
-m.event('root','down');flush()
-assert(not click(10,10) and not visible and opened==0)
-m.event('root','down');flush()
-assert(click(820,627) and not visible and opened==1)
-assert(not click(820,627) and opened==1)
 m.stop()
-print('Hyper Guide dismissal regression checks passed')
+local rendered={}
+local baseCanvas=hs.canvas.new
+hs.canvas.new=function(frame)
+  local c=baseCanvas()
+  c.replaceElements=function(self,...)
+    rendered={}
+    for _,element in ipairs({...}) do
+      if element.text then rendered[element.text]=true end
+    end
+  end
+  return c
+end
+hs.keycodes={map={left=123,right=124,down=125,up=126}}
+local jsonRead=hs.json.read
+hs.fs.attributes=function(path) if path:match('/local/skills.json$') then return 'file' end end
+hs.json.read=function(path)
+  if path:match('/local/skills.json$') then
+    return {{title='First',items={{name='a',goal='A',example='Ex A'},{name='b',goal='B',example='Ex B'}}},
+      {title='Second',items={{name='c',goal='C',example='Ex C'}}}}
+  end
+  return jsonRead(path)
+end
+local function key(k)
+  return inputCallback({getType=function() return 1 end,getKeyCode=function() return hs.keycodes.map[k] end})
+end
+m=dofile(arg[1])
+m.event('root','down');assert(not key('right'));flush();assert(not visible)
+m.event('root','down');flush();assert(rendered['SKILLS  →'])
+assert(key('right') and rendered['Ex A'])
+assert(key('up') and rendered['Ex B'])
+assert(key('down') and rendered['Ex A'])
+assert(key('right') and rendered['Ex C'])
+assert(key('left') and rendered['Ex A'])
+assert(key('left') and m.current=='root')
+assert(key('right'));m.event('root','up');assert(not visible and not key('right'))
+m.event('root','down');flush();m.event('o','down');flush();assert(not key('right'))
+m.stop()
+hs.json.read=function(path)
+  if path:match('/local/skills.json$') then return {{items={}}} end
+  return jsonRead(path)
+end
+m=dofile(arg[1])
+m.event('root','down');flush();assert(not rendered['SKILLS  →'] and not key('right'))
+m.stop()
+print('Hyper Guide navigation and dismissal checks passed')

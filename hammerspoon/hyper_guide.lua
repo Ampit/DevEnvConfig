@@ -2,8 +2,24 @@ local apps = require('app_overrides')
 local M = {held = false, layer = nil, enabled = hs.settings.get('hyperGuideEnabled') ~= false}
 local menus = assert(hs.json.read(os.getenv('HOME') .. '/.config/karabiner/hyper-guide-menu.json'))
 for _, menu in pairs(menus) do menu.items = apps.menuItems(menu.items) end
-local canvas, pending, skillsButton
-local skillsPath = os.getenv('HOME') .. '/.config/local/skills.html'
+local canvas, pending
+local page, selection = 0, 1
+local function readSkills()
+  local path=os.getenv('HOME') .. '/.config/local/skills.json'
+  if hs.fs.attributes(path,'mode')~='file' then return {} end
+  local ok, data=pcall(hs.json.read,path)
+  if not ok or type(data)~='table' then return {} end
+  for _,group in ipairs(data) do
+    if type(group)~='table' or type(group.title)~='string' or type(group.items)~='table'
+      or #group.items<1 or #group.items>10 then return {} end
+    for _,item in ipairs(group.items) do
+      if type(item)~='table' or type(item.name)~='string' or type(item.goal)~='string'
+        or type(item.example)~='string' then return {} end
+    end
+  end
+  return data
+end
+local skills=readSkills()
 local icons = {}
 local ink = {hex='#F2F3FA'}
 local muted = {hex='#969BAE'}
@@ -15,7 +31,7 @@ local function text(value,x,y,w,size,color,font)
   return {type='text',text=value,frame={x=x,y=y,w=w,h=size*1.7},textSize=size,textColor=color or ink,textFont=font or '.AppleSystemUIFont',textLineBreak='truncateTail'}
 end
 function M.hide()
-  skillsButton=nil
+  page,selection=0,1
   if pending then pending:stop();pending=nil end
   if canvas then canvas:hide(0.12) end
 end
@@ -24,9 +40,33 @@ function M.dismiss()
   M.layer=nil
   M.hide()
 end
+local function drawSkills(elements,menu,width,pitch,height)
+  local commandWidth=math.floor((width-56)*0.48)
+  for i,item in ipairs(menu.items) do
+    local y=119+(i-1)*pitch
+    local active=i==selection
+    if active then
+      table.insert(elements,rect(20,y,width-40,pitch,{hex='#322E4A'},7))
+      table.insert(elements,rect(20,y+4,3,pitch-8,accent,2))
+    end
+    local fontSize=math.min(13,math.floor((commandWidth-12)/(#item.name*0.61)))
+    local top=y+math.floor((pitch-18)/2)
+    table.insert(elements,text(item.name,32,top,commandWidth-8,fontSize,accent,'Menlo'))
+    table.insert(elements,text(item.goal,32+commandWidth,top,width-commandWidth-60,13,active and ink or muted))
+  end
+  local entry=menu.items[selection]
+  local hint=type(entry.hint)=='string' and ('     ·     '..entry.hint) or ''
+  table.insert(elements,text('EXAMPLE   /   '..entry.name..hint,28,height-102,width-56,11,accent,'Menlo'))
+  local example=text(entry.example,28,height-82,width-56,13,ink)
+  example.textLineBreak='wordWrap'
+  example.frame.h=52
+  table.insert(elements,example)
+  table.insert(elements,text('← →  GROUP     ↑ ↓  EXAMPLE     RELEASE CAPS TO DISMISS',28,height-25,width-56,10,muted,'Menlo'))
+end
 function M.show(key)
   if not M.enabled then return end
-  local menu = menus[key]
+  local skillView=key=='skills'
+  local menu=skillView and skills[page] or menus[key]
   if not menu then return end
   local win=hs.window.focusedWindow()
   local screen=win and win:screen() or hs.mouse.getCurrentScreen()
@@ -34,7 +74,8 @@ function M.show(key)
   local width=math.min(840,sf.w-64)
   local cols=width>=720 and 3 or 2
   local rows=math.ceil(#menu.items/cols)
-  local height=162+rows*48
+  local pitch=math.min(36,math.floor((sf.h-270)/math.max(1,#menu.items)))
+  local height=skillView and (230+#menu.items*pitch) or (162+rows*48)
   local frame={x=sf.x+(sf.w-width)/2,y=sf.y+math.max(20,(sf.h-height)*0.76),w=width,h=height}
   local wasVisible=canvas and canvas:isShowing()
   if not canvas then
@@ -46,44 +87,44 @@ function M.show(key)
     {type='rectangle',action='stroke',frame={x=0.5,y=0.5,w=width-1,h=height-1},strokeColor={hex='#85839F',alpha=0.32},strokeWidth=1,roundedRectRadii={xRadius=22,yRadius=22}},
     rect(28,26,4,38,accent,2),
     text('H Y P E R   G U I D E',44,22,240,10,accent,'.AppleSystemUIFont'),
-    text(menu.title,44,39,width-230,24,ink,'.AppleSystemUIFont'),
+    text(skillView and ('Skills  /  '..menu.title) or menu.title,44,39,width-230,24,ink,'.AppleSystemUIFont'),
     rect(width-148,29,120,30,{hex='#292638'},9),
-    text(key=='root' and 'CAPS  /  HOLD' or 'CAPS  ›  '..key:upper(),width-136,36,104,11,accent,'Menlo'),
-    text(menu.subtitle,28,83,width-56,12,muted),
+    text(skillView and string.format('  %02d  /  %02d',page,#skills) or key=='root' and 'CAPS  /  HOLD' or 'CAPS  ›  '..key:upper(),width-136,36,104,11,accent,'Menlo'),
+    text(skillView and 'Ask by name, or type $ in Codex and / in Claude Code. Browsing runs nothing.' or menu.subtitle,28,83,width-56,12,muted),
     rect(28,112,width-56,1,{hex='#FFFFFF',alpha=0.075})
   }
-  local colWidth=(width-56)/cols
-  for index,item in ipairs(menu.items) do
-    local col=math.floor((index-1)/rows)
-    local row=(index-1)%rows
-    local x,y=28+col*colWidth,128+row*48
-    local keyLabel=({spacebar='SPC',semicolon=';',slash='/'})[item.key] or item.key:upper()
-    table.insert(elements,rect(x,y,34,30,{hex='#242837'},7))
-    table.insert(elements,{type='rectangle',action='stroke',frame={x=x+0.5,y=y+0.5,w=33,h=29},strokeColor={hex='#FFFFFF',alpha=0.10},strokeWidth=1,roundedRectRadii={xRadius=7,yRadius=7}})
-    table.insert(elements,text(keyLabel,x+(#keyLabel>1 and 4 or 12),y+6,30,#keyLabel>1 and 10 or 13,accent,'Menlo'))
-    local labelX=x+47
-    if item.app then
-      if icons[item.app]==nil then
-        local info=hs.application.infoForBundlePath('/Applications/'..item.app..'.app')
-        icons[item.app]=info and hs.image.imageFromAppBundle(info.CFBundleIdentifier) or false
-      end
-      if icons[item.app] then
-        table.insert(elements,{type='image',image=icons[item.app],frame={x=labelX,y=y+3,w=24,h=24},imageScaling='scaleProportionally'})
-        labelX=labelX+31
-      end
-    end
-    table.insert(elements,text(item.label,labelX,y+6,x+colWidth-labelX-16,13,ink))
-    if item.group then table.insert(elements,text('›',x+colWidth-21,y+3,14,18,muted)) end
-  end
-  table.insert(elements,text('RELEASE CAPS TO DISMISS',28,height-25,300,9,muted,'Menlo'))
-  skillsButton=nil
-  if hs.fs.attributes(skillsPath,'mode')=='file' then
-    local x,y=width-132,height-33
-    skillsButton={x=frame.x+x,y=frame.y+y,w=104,h=26}
-    table.insert(elements,rect(x,y,104,26,{hex='#322E4A'},8))
-    table.insert(elements,text('Skills  ↗',x+23,y+4,80,13,accent))
+  if skillView then
+    drawSkills(elements,menu,width,pitch,height)
   else
-    table.insert(elements,text(string.format('%02d  /  AVAILABLE',#menu.items),width-164,height-25,140,9,muted,'Menlo'))
+    local colWidth=(width-56)/cols
+    for index,item in ipairs(menu.items) do
+      local col=math.floor((index-1)/rows)
+      local row=(index-1)%rows
+      local x,y=28+col*colWidth,128+row*48
+      local keyLabel=({spacebar='SPC',semicolon=';',slash='/'})[item.key] or item.key:upper()
+      table.insert(elements,rect(x,y,34,30,{hex='#242837'},7))
+      table.insert(elements,{type='rectangle',action='stroke',frame={x=x+0.5,y=y+0.5,w=33,h=29},strokeColor={hex='#FFFFFF',alpha=0.10},strokeWidth=1,roundedRectRadii={xRadius=7,yRadius=7}})
+      table.insert(elements,text(keyLabel,x+(#keyLabel>1 and 4 or 12),y+6,30,#keyLabel>1 and 10 or 13,accent,'Menlo'))
+      local labelX=x+47
+      if item.app then
+        if icons[item.app]==nil then
+          local info=hs.application.infoForBundlePath('/Applications/'..item.app..'.app')
+          icons[item.app]=info and hs.image.imageFromAppBundle(info.CFBundleIdentifier) or false
+        end
+        if icons[item.app] then
+          table.insert(elements,{type='image',image=icons[item.app],frame={x=labelX,y=y+3,w=24,h=24},imageScaling='scaleProportionally'})
+          labelX=labelX+31
+        end
+      end
+      table.insert(elements,text(item.label,labelX,y+6,x+colWidth-labelX-16,13,ink))
+      if item.group then table.insert(elements,text('›',x+colWidth-21,y+3,14,18,muted)) end
+    end
+    table.insert(elements,text('RELEASE CAPS TO DISMISS',28,height-25,300,9,muted,'Menlo'))
+    if key=='root' and #skills>0 then
+      table.insert(elements,text('SKILLS  →',width-115,height-28,94,12,accent,'Menlo'))
+    else
+      table.insert(elements,text(string.format('%02d  /  AVAILABLE',#menu.items),width-164,height-25,140,9,muted,'Menlo'))
+    end
   end
   canvas:replaceElements(table.unpack(elements))
   canvas:alpha(1)
@@ -91,6 +132,7 @@ function M.show(key)
   M.current=key
 end
 function M.event(key,state)
+  page,selection=0,1
   if key=='root' then
     M.held=state=='down'
     if not M.held then M.layer=nil;M.hide();return end
@@ -122,16 +164,22 @@ end
 local events=hs.eventtap.event.types
 M.input=hs.eventtap.new({events.keyDown,events.leftMouseDown,events.rightMouseDown,
   events.otherMouseDown},function(event)
-  local b=skillsButton
-  if b and M.held and canvas:isShowing() and event:getType()==events.leftMouseDown then
-    local pos=event:location()
-    if pos.x>=b.x and pos.x<b.x+b.w and pos.y>=b.y and pos.y<b.y+b.h then
+  if M.enabled and M.held and not M.layer and #skills>0 and canvas and canvas:isShowing()
+    and event:getType()==events.keyDown and (M.current=='root' or M.current=='skills') then
+    local key=event:getKeyCode()
+    local keys=hs.keycodes.map
+    if key==keys.right or key==keys.left then
+      page=(page+(key==keys.right and 1 or -1))%(#skills+1)
+      selection=1
+    elseif page>0 and (key==keys.down or key==keys.up) then
+      selection=(selection-1+(key==keys.down and 1 or -1))%#skills[page].items+1
+    else
       M.dismiss()
-      hs.task.new('/usr/bin/open',function(status)
-        if status~=0 then hs.alert.show('Could not open the skills guide') end
-      end,{skillsPath}):start()
-      return true
+      return false
     end
+    if pending then pending:stop();pending=nil end
+    M.show(page==0 and 'root' or 'skills')
+    return true
   end
   M.dismiss()
   return false
