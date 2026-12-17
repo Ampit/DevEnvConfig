@@ -23,5 +23,19 @@ m.event('o','up');flush();assert(not visible,'late layer release must not reopen
 m.event('root','up');m.event('root','down');flush();assert(visible,'next hold must show guide again')
 m.event('root','up');flush();assert(not visible,'normal release must dismiss')
 m.event('root','down');if inputCallback then inputCallback({getType=function() return 2 end}) end;flush();assert(not visible,'click must cancel pending guide')
+local opened=0
+hs.fs.attributes=function(path) if path:match('/local/skills.html$') then return 'file' end end
+hs.task={new=function(bin,callback,args)
+  assert(bin=='/usr/bin/open' and args[1]:match('/local/skills.html$'))
+  return {start=function() opened=opened+1; callback(0) end}
+end}
+local function click(x,y)
+  return inputCallback({getType=function() return 2 end,location=function() return {x=x,y=y} end})
+end
+m.event('root','down');flush()
+assert(not click(10,10) and not visible and opened==0)
+m.event('root','down');flush()
+assert(click(820,627) and not visible and opened==1)
+assert(not click(820,627) and opened==1)
 m.stop()
 print('Hyper Guide dismissal regression checks passed')

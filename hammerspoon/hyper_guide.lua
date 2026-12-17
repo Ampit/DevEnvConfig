@@ -2,7 +2,8 @@ local apps = require('app_overrides')
 local M = {held = false, layer = nil, enabled = hs.settings.get('hyperGuideEnabled') ~= false}
 local menus = assert(hs.json.read(os.getenv('HOME') .. '/.config/karabiner/hyper-guide-menu.json'))
 for _, menu in pairs(menus) do menu.items = apps.menuItems(menu.items) end
-local canvas, pending
+local canvas, pending, skillsButton
+local skillsPath = os.getenv('HOME') .. '/.config/local/skills.html'
 local icons = {}
 local ink = {hex='#F2F3FA'}
 local muted = {hex='#969BAE'}
@@ -14,6 +15,7 @@ local function text(value,x,y,w,size,color,font)
   return {type='text',text=value,frame={x=x,y=y,w=w,h=size*1.7},textSize=size,textColor=color or ink,textFont=font or '.AppleSystemUIFont',textLineBreak='truncateTail'}
 end
 function M.hide()
+  skillsButton=nil
   if pending then pending:stop();pending=nil end
   if canvas then canvas:hide(0.12) end
 end
@@ -74,7 +76,15 @@ function M.show(key)
     if item.group then table.insert(elements,text('›',x+colWidth-21,y+3,14,18,muted)) end
   end
   table.insert(elements,text('RELEASE CAPS TO DISMISS',28,height-25,300,9,muted,'Menlo'))
-  table.insert(elements,text(string.format('%02d  /  AVAILABLE',#menu.items),width-164,height-25,140,9,muted,'Menlo'))
+  skillsButton=nil
+  if hs.fs.attributes(skillsPath,'mode')=='file' then
+    local x,y=width-132,height-33
+    skillsButton={x=frame.x+x,y=frame.y+y,w=104,h=26}
+    table.insert(elements,rect(x,y,104,26,{hex='#322E4A'},8))
+    table.insert(elements,text('Skills  ↗',x+23,y+4,80,13,accent))
+  else
+    table.insert(elements,text(string.format('%02d  /  AVAILABLE',#menu.items),width-164,height-25,140,9,muted,'Menlo'))
+  end
   canvas:replaceElements(table.unpack(elements))
   canvas:alpha(1)
   if not wasVisible then canvas:show(0.12) end
@@ -111,7 +121,18 @@ function M.snapshot(path)
 end
 local events=hs.eventtap.event.types
 M.input=hs.eventtap.new({events.keyDown,events.leftMouseDown,events.rightMouseDown,
-  events.otherMouseDown},function()
+  events.otherMouseDown},function(event)
+  local b=skillsButton
+  if b and M.held and canvas:isShowing() and event:getType()==events.leftMouseDown then
+    local pos=event:location()
+    if pos.x>=b.x and pos.x<b.x+b.w and pos.y>=b.y and pos.y<b.y+b.h then
+      M.dismiss()
+      hs.task.new('/usr/bin/open',function(status)
+        if status~=0 then hs.alert.show('Could not open the skills guide') end
+      end,{skillsPath}):start()
+      return true
+    end
+  end
   M.dismiss()
   return false
 end):start()

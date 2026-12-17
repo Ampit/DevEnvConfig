@@ -4,6 +4,13 @@ Hold Caps Lock for 500 ms to see the available shortcuts. Hold a group key such 
 
 **Hyper + /** toggles the guide when / is released. A brief message confirms the change. The setting is saved separately on each Mac. App, window, and pointer shortcuts continue to work when the guide is off.
 
+## Optional skills reference
+
+When `~/.config/local/skills.html` points to a local reference page, hold Caps Lock
+and click **Skills** in the bottom right of the visible guide. The page opens in
+the default browser. Without a local page the footer shows the shortcut count.
+The page stays outside this repository.
+
 ## Current shortcuts
 
 Hyper means holding Caps Lock. For a layer sequence, keep Caps Lock and the layer key held while pressing the action key.
