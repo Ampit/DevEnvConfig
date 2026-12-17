@@ -121,7 +121,7 @@ function M.show(key)
     end
     table.insert(elements,text('RELEASE CAPS TO DISMISS',28,height-25,300,9,muted,'Menlo'))
     if key=='root' and #skills>0 then
-      table.insert(elements,text('SKILLS  →',width-115,height-28,94,12,accent,'Menlo'))
+      table.insert(elements,text('G  SKILLS',width-115,height-28,94,12,accent,'Menlo'))
     else
       table.insert(elements,text(string.format('%02d  /  AVAILABLE',#menu.items),width-164,height-25,140,9,muted,'Menlo'))
     end
@@ -168,7 +168,12 @@ M.input=hs.eventtap.new({events.keyDown,events.leftMouseDown,events.rightMouseDo
     and event:getType()==events.keyDown and (M.current=='root' or M.current=='skills') then
     local key=event:getKeyCode()
     local keys=hs.keycodes.map
-    if key==keys.right or key==keys.left then
+    if page==0 and key==keys.g then
+      page,selection=1,1
+    elseif page>0 and key==keys.g then
+      -- Holding G after opening the guide must not type into the focused app.
+      return true
+    elseif page>0 and (key==keys.right or key==keys.left) then
       page=(page+(key==keys.right and 1 or -1))%(#skills+1)
       selection=1
     elseif page>0 and (key==keys.down or key==keys.up) then

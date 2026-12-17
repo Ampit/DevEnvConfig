@@ -6,7 +6,7 @@ Hold Caps Lock for 500 ms to see the available shortcuts. Hold a group key such 
 
 ## Optional skills reference
 
-Hold Caps Lock until the root panel appears. Keep holding it and tap Right for
+Hold Caps Lock until the root panel appears. Keep holding it and tap **G** for
 Skills. Left and Right change groups, Up and Down show examples, and releasing
 Caps closes the panel. These keys apply only while the root or skills panel is
 visible. Browsing leaves the foreground application in place and runs no prompts.

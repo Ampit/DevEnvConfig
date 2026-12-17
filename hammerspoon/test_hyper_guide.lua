@@ -36,7 +36,7 @@ hs.canvas.new=function(frame)
   end
   return c
 end
-hs.keycodes={map={left=123,right=124,down=125,up=126}}
+hs.keycodes={map={g=5,left=123,right=124,down=125,up=126}}
 local jsonRead=hs.json.read
 hs.fs.attributes=function(path) if path:match('/local/skills.json$') then return 'file' end end
 hs.json.read=function(path)
@@ -50,22 +50,25 @@ local function key(k)
   return inputCallback({getType=function() return 1 end,getKeyCode=function() return hs.keycodes.map[k] end})
 end
 m=dofile(arg[1])
-m.event('root','down');assert(not key('right'));flush();assert(not visible)
-m.event('root','down');flush();assert(rendered['SKILLS  →'])
-assert(key('right') and rendered['Ex A'])
+m.event('root','down');assert(not key('g'));flush();assert(not visible)
+m.event('root','down');flush();assert(rendered['G  SKILLS'])
+assert(not key('right') and not visible)
+m.event('root','down');flush()
+assert(key('g') and rendered['Ex A'])
+assert(key('g') and rendered['Ex A'])
 assert(key('up') and rendered['Ex B'])
 assert(key('down') and rendered['Ex A'])
 assert(key('right') and rendered['Ex C'])
 assert(key('left') and rendered['Ex A'])
 assert(key('left') and m.current=='root')
-assert(key('right'));m.event('root','up');assert(not visible and not key('right'))
-m.event('root','down');flush();m.event('o','down');flush();assert(not key('right'))
+assert(key('g'));m.event('root','up');assert(not visible and not key('g'))
+m.event('root','down');flush();m.event('o','down');flush();assert(not key('g'))
 m.stop()
 hs.json.read=function(path)
   if path:match('/local/skills.json$') then return {{items={}}} end
   return jsonRead(path)
 end
 m=dofile(arg[1])
-m.event('root','down');flush();assert(not rendered['SKILLS  →'] and not key('right'))
+m.event('root','down');flush();assert(not rendered['G  SKILLS'] and not key('g'))
 m.stop()
 print('Hyper Guide navigation and dismissal checks passed')
