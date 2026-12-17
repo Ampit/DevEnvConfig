@@ -2,7 +2,7 @@ local apps = require('app_overrides')
 local M = {held = false, layer = nil, enabled = hs.settings.get('hyperGuideEnabled') ~= false}
 local menus = assert(hs.json.read(os.getenv('HOME') .. '/.config/karabiner/hyper-guide-menu.json'))
 for _, menu in pairs(menus) do menu.items = apps.menuItems(menu.items) end
-local canvas, pending
+local canvas, pending, expiry
 local icons = {}
 local ink = {hex='#F6F7FA'}
 local muted = {hex='#ACB1BD'}
@@ -18,6 +18,7 @@ function M.hide()
   if canvas then canvas:hide(0.12) end
 end
 function M.dismiss()
+  if expiry then expiry:stop();expiry=nil end
   M.held=false
   M.layer=nil
   M.hide()
@@ -146,12 +147,17 @@ function M.show(key)
 end
 function M.event(key,state)
   if key=='root' then
-    M.held=state=='down'
-    if not M.held then M.layer=nil;M.hide();return end
+    if state~='down' then M.dismiss();return end
+    M.held=true
+    M.layer=nil
+  elseif not M.held then return
   else
     if state=='down' then M.layer=key elseif M.layer==key then M.layer=nil end
   end
-  if not M.held or not M.enabled then return end
+  -- A release may land on another Mac if focus moves during a hold.
+  if expiry then expiry:stop() end
+  expiry=hs.timer.doAfter(15,M.dismiss)
+  if not M.enabled then return end
   if pending then pending:stop() end
   pending=hs.timer.doAfter(canvas and canvas:isShowing() and 0.02 or 0.50,function()
     pending=nil
@@ -174,9 +180,62 @@ function M.snapshot(path)
   if canvas then canvas:imageFromCanvas():saveToFile(path) end
 end
 local events=hs.eventtap.event.types
-M.input=hs.eventtap.new({events.keyDown,events.leftMouseDown,events.rightMouseDown,
-  events.otherMouseDown},function()
-  M.dismiss()
+local banks={shift={},alt={}}
+for action,signal in pairs(menus.root.signals or {}) do
+  local bank=signal.modifiers[3]=='left_shift' and banks.shift or banks.alt
+  bank[assert(hs.keycodes.map[signal.key_code])]=action
+end
+
+-- Either input tap can run first. The tap that handles a signal consumes it.
+function M.receive(event)
+  local kind=event:getType()
+  if kind~=events.keyDown and kind~=events.keyUp then return false end
+  local flags=event:getFlags()
+  if not (flags.cmd and flags.ctrl) or flags.shift==flags.alt then return false end
+  local action=(flags.shift and banks.shift or banks.alt)[event:getKeyCode()]
+  if not action then return false end
+  if kind==events.keyUp then return true end
+  if action=='skills' then
+    M.dismiss()
+    if skillPalette and skillPalette.active then
+      skillPalette.close()
+    else
+      local path=os.getenv('HOME')..'/.config/local/skill-palette.lua'
+      if hs.fs.attributes(path) then
+        skillPalette=dofile(path)
+        skillPalette.open()
+      end
+    end
+  elseif skillPalette and skillPalette.active then
+    return true
+  elseif action=='toggle' then
+    M.dismiss()
+    M.toggle()
+  elseif action=='down' or action=='up' then
+    M.event('root',action)
+  elseif action=='back' then
+    if M.layer then M.event(M.layer,'up') end
+  else
+    M.event(action,'down')
+  end
+  return true
+end
+
+local function atEdge(point)
+  local f=hs.mouse.getCurrentScreen():fullFrame()
+  return point.x<=f.x or point.x>=f.x+f.w-1 or point.y<=f.y or point.y>=f.y+f.h-1
+end
+M.input=hs.eventtap.new({events.keyDown,events.keyUp,events.leftMouseDown,events.rightMouseDown,
+  events.otherMouseDown,events.mouseMoved},function(event)
+  if event:getType()==events.mouseMoved then
+    if (M.held or (skillPalette and skillPalette.active)) and atEdge(event:location()) then
+      M.dismiss()
+      if skillPalette and skillPalette.active then skillPalette.close() end
+    end
+    return false
+  end
+  if M.receive(event) then return true end
+  if event:getType()~=events.keyUp then M.dismiss() end
   return false
 end):start()
 return M

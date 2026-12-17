@@ -88,14 +88,25 @@ class LocalKeyboardTest(unittest.TestCase):
             self.assertEqual(shortcut['from']['modifiers'], {'optional':['any']})
             self.assertNotIn('to_after_key_up', shortcut)
             self.assertEqual(len(shortcut['to']), 1)
-            self.assertIn('skillPalette.open()', shortcut['to'][0]['shell_command'])
-            hooks = [action['shell_command'] for rule in rules for m in rule['manipulators']
-                     for phase in ('to', 'to_after_key_up') for action in m.get(phase, [])
-                     if 'hyperGuide.event(' in action.get('shell_command', '')]
-            self.assertEqual(len(hooks), 22)
-            for hook in hooks:
-                self.assertIn('not (skillPalette and skillPalette.active)', hook)
             menu = json.loads((target / 'hyper-guide-menu.json').read_text())
+            signals = menu['root']['signals']
+            self.assertEqual(shortcut['to'], [signals['skills']])
+            self.assertEqual(rules[-2]['manipulators'][0]['to_after_key_up'], [signals['toggle']])
+            self.assertEqual(len({(s['key_code'], tuple(sorted(s['modifiers']))) for s in signals.values()}), 15)
+            self.assertNotIn('/opt/homebrew/bin/hs', json.dumps(rules))
+            for signal in signals.values():
+                self.assertIs(signal['repeat'], False)
+            held = set()
+            for rule in rules:
+                for m in rule['manipulators']:
+                    for action in m.get('to', []):
+                        var = action.get('set_variable', {}).get('name', '')
+                        if var == 'hyper' or var.startswith('hyper_sublayer_'):
+                            key = 'down' if var == 'hyper' else var.removeprefix('hyper_sublayer_')
+                            held.add(key)
+                            self.assertEqual(m['to'][-1], signals[key])
+                            self.assertEqual(m['to_after_key_up'][-1], signals['up' if key == 'down' else 'back'])
+            self.assertEqual(held, set(signals) - {'skills','toggle','up','back'})
             self.assertIn({'key':'p','label':'Search skills'}, menu['root']['items'])
 
     def test_malformed_removal_fails_before_writing_guide(self):

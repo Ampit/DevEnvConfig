@@ -6,10 +6,16 @@ from pathlib import Path
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true', help='verify links without changing files')
+parser.add_argument('--guide-only', action='store_true', help='update only the guide and its startup link on an existing installation')
 args = parser.parse_args()
 source = Path(__file__).resolve().parent
 runtime = Path.home() / '.hammerspoon'
-names = ['init.lua', 'command_receiver.lua', 'directional_focus.lua', 'pointer_navigation.lua', 'app_overrides.lua']
+names = ['init.lua', 'hyper_guide.lua', 'command_receiver.lua', 'directional_focus.lua', 'pointer_navigation.lua', 'app_overrides.lua']
+if args.guide_only:
+    for name in names[2:]:
+        if not (runtime / name).is_file():
+            parser.error(f'Missing existing runtime module: {name}')
+    names = names[:2]
 pending = []
 for name in names:
     src, dst = source / name, runtime / name

@@ -3,7 +3,7 @@ import json, re, copy
 root=Path(__file__).resolve().parent
 config=root/'karabiner.json'
 raw=config.read_text()
-assert 'hyperGuide.event(' not in raw and 'hammerspoon://hyper-guide?' not in raw, 'Build rules.ts before generating Hyper Guide'
+assert 'Hyper Guide: toggle hints' not in raw and 'hyperGuide.event(' not in raw and 'hammerspoon://hyper-guide?' not in raw, 'Build rules.ts before generating Hyper Guide'
 data=json.loads(raw)
 local_keyboard=root.parent/'local/keyboard.json'
 removed=json.loads(local_keyboard.read_text()).get('remove',[]) if local_keyboard.exists() else []
@@ -19,8 +19,24 @@ menus={'root':{'title':'Your next move','subtitle':'One key away.','items':[]}}
 titles={'o':'Daily apps','i':'More apps','w':'Window studio','b':'On the web','s':'System controls','v':'Arrows & scrolling','c':'Now playing','r':'Raycast tools','d':'Precise pointer','f':'Fast pointer'}
 labels={'spacebar':'Pomodoro','h':'Pointer left','j':'Pointer down','k':'Pointer up','l':'Pointer right','e':'Left click','t':'Right click'}
 friendly={'volume_increment':'Volume up','volume_decrement':'Volume down','display_brightness_increment':'Brightness up','display_brightness_decrement':'Brightness down','play_or_pause':'Play / pause','fastforward':'Next track','rewind':'Previous track','left_arrow':'Left','right_arrow':'Right','up_arrow':'Up','down_arrow':'Down','page_down':'Page down','page_up':'Page up'}
+# Explicit slots must match on both Macs, even when a local shortcut is omitted.
+# Only one layer can be held, so all layers share the return-to-root signal.
+slots = {
+ 'left_shift': ['down','up','back','o','i','w','b','s'],
+ 'left_option': ['v','c','r','d','f','toggle','skills'],
+}
+signals = {}
+for modifier, actions in slots.items():
+ for index, action in enumerate(actions,13):
+  signals[action]={'key_code':f'f{index}','modifiers':['left_command','left_control',modifier],'repeat':False}
+assert set(signals)==set(titles)|{'down','up','back','toggle','skills'}
+for binding in json.loads((root/'command-receiver.json').read_text()):
+ for signal in signals.values():
+  assert (signal['key_code'],set(signal['modifiers'])) != (binding['key'],set(binding['modifiers'])), 'Guide signal conflicts with a command'
+menus['root']['signals']=signals
+
 def hook(key,state):
- return {'shell_command':f"/opt/homebrew/bin/hs -c 'if hyperGuide and not (skillPalette and skillPalette.active) then hyperGuide.event(\"{key}\",\"{state}\") end'"}
+ return signals[state if key=='root' else key if state=='down' else 'back']
 
 def name(m,layer):
  d=m.get('description','')
@@ -62,16 +78,15 @@ root_command=next(m for r in rules for m in r.get('manipulators',[]) if m.get('f
 rules.append({'description':'Hyper Guide: toggle hints','manipulators':[{
  'type':'basic','from':{'key_code':'slash','modifiers':{'optional':['any']}},
  'conditions':copy.deepcopy(root_command['conditions']),
- 'to':[], 'to_after_key_up':[{'shell_command':"/opt/homebrew/bin/hs -c 'if hyperGuide then hyperGuide.toggle() end'"}]
+ 'to':[], 'to_after_key_up':[signals['toggle']]
 }]})
 menus['root']['items'].append({'key':'slash','label':'Toggle Hyper Guide'})
 if (root.parent/'local/skill-palette.lua').is_file():
  assert not any(m.get('from',{}).get('key_code')=='p' and any(c.get('name')=='hyper' and c.get('value')==1 for c in m.get('conditions',[])) for r in rules for m in r['manipulators']), 'Hyper P is already assigned'
- command = """/opt/homebrew/bin/hs -c 'if skillPalette and skillPalette.active then skillPalette.close() else skillPalette=dofile(os.getenv("HOME").."/.config/local/skill-palette.lua"); skillPalette.open() end'"""
  rules.append({'description':'Hyper Guide: skill palette','manipulators':[{
   'type':'basic','from':{'key_code':'p','modifiers':{'optional':['any']}},
   'conditions':copy.deepcopy(root_command['conditions']),
-  'to':[{'shell_command':command}]
+  'to':[signals['skills']]
  }]})
  menus['root']['items'].append({'key':'p','label':'Search skills'})
 menus['root']['items'].sort(key=lambda i:(not i.get('group',False),i['key']))

@@ -38,7 +38,7 @@ python3 ../hammerspoon/install.py --check
 open -a Hammerspoon
 ```
 
-Enable Hammerspoon in System Settings > Privacy & Security > Accessibility. Then reload its configuration from the menu bar. The installer links only the three Lua files into `~/.hammerspoon`; it preserves replaced files under `~/.hammerspoon/backups/`. Repeated runs leave correct links alone. Logs and other Hammerspoon runtime files stay outside this repository.
+Enable Hammerspoon in System Settings > Privacy & Security > Accessibility. Then reload its configuration from the menu bar. The installer links the runtime Lua modules into `~/.hammerspoon`; it preserves replaced files under `~/.hammerspoon/backups/`. Repeated runs leave correct links alone. Logs and other Hammerspoon runtime files stay outside this repository.
 
 ## Shortcuts
 
@@ -48,7 +48,7 @@ Hyper + A is unassigned. Hyper + O, then 3 opens T3 Code Nightly from Daily apps
 
 Hyper + V is the Arrows & scrolling layer: H/J/K/L sends left/down/up/right, U/I sends page down/up, and N/M scrolls down/up. Hyper + O, then V opens Cursor on both Macs. Hyper + I, then V opens IntelliJ IDEA OSS on Personal Mac; Work Mac removes that binding locally. Hold the layer key while pressing the final key. The full guide is in `../hammerspoon/HYPER_GUIDE.md`.
 
-App, window, and Raycast commands use the shared receiver. Existing ordinary keystrokes, mouse and media outputs remain unchanged.
+App, window, and Raycast commands use the shared receiver. Guide and Skills signals use separate reserved chords defined in `hyper-guide.py` and decoded from the generated menu by the focused Mac. Existing ordinary keystrokes, mouse and media outputs remain unchanged.
 
 ## Update both Macs
 

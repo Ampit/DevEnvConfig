@@ -44,6 +44,15 @@ Run `yarn build` in `~/.config/karabiner` after editing shortcuts. Reload Hammer
 
 ## Universal Control
 
-App and window actions still use the existing receiver routing and follow the focused Mac. Guide notifications use local Hammerspoon URLs: the panel and toggle belong to the Mac hosting the physical keyboard. They do not follow Universal Control to the destination Mac. Both Macs have the same guide so either built-in keyboard can use it locally.
+Move the pointer to the target Mac before holding Caps Lock. The guide, its
+toggle and Skills use the receiving Mac’s menu, preferences and focused field.
+An open panel does not migrate. Moving the pointer to a screen edge dismisses
+it. Release and press Hyper again after switching. A guide left behind by a
+missing release closes after 15 seconds without a layer change.
 
-The URL notifications are asynchronous. Actual key timing across devices remains a manual check. The original local trial files are no longer the active installation.
+Both Macs need the same signal map. Karabiner sends short Command + Control
+chords with Shift + F13–F20 or Option + F13–F19. Hammerspoon consumes them
+before ordinary key handling. The guide and palette use the same receiver,
+so the navigation layer stays silent while searching. Rebuild and reload both
+Macs together. Test physical input in each direction because local injection
+cannot verify Universal Control forwarding.
