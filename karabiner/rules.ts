@@ -115,6 +115,7 @@ const rules: KarabinerRules[] = [
         type: "basic",
         from: {
           pointing_button: "button5",
+          modifiers: { optional: ["any"] },
         },
         to: [],
       },

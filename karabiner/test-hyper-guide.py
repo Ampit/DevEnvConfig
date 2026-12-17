@@ -49,7 +49,11 @@ class LocalKeyboardTest(unittest.TestCase):
                 'ignore': False,
             }, profile['devices'])
             self.assertIn(
-                {'type': 'basic', 'from': {'pointing_button': 'button5'}, 'to': []},
+                {
+                    'type': 'basic',
+                    'from': {'pointing_button': 'button5', 'modifiers': {'optional': ['any']}},
+                    'to': [],
+                },
                 [m for rule in profile['complex_modifications']['rules'] for m in rule['manipulators']],
             )
             expected = copy.deepcopy(personal_config)
