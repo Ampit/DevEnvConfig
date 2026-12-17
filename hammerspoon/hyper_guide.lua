@@ -4,9 +4,9 @@ local menus = assert(hs.json.read(os.getenv('HOME') .. '/.config/karabiner/hyper
 for _, menu in pairs(menus) do menu.items = apps.menuItems(menu.items) end
 local canvas, pending
 local icons = {}
-local ink = {hex='#F2F3FA'}
-local muted = {hex='#969BAE'}
-local accent = {hex='#B9ACFF'}
+local ink = {hex='#F6F7FA'}
+local muted = {hex='#ACB1BD'}
+local accent = {hex='#A7CBFF'}
 local function rect(x,y,w,h,color,radius)
   return {type='rectangle', action='fill', frame={x=x,y=y,w=w,h=h}, fillColor=color, roundedRectRadii={xRadius=radius or 0,yRadius=radius or 0}}
 end
@@ -29,52 +29,116 @@ function M.show(key)
   local win=hs.window.focusedWindow()
   local screen=win and win:screen() or hs.mouse.getCurrentScreen()
   local sf=screen:frame()
-  local width=math.min(840,sf.w-64)
-  local cols=width>=720 and 3 or 2
-  local rows=math.ceil(#menu.items/cols)
-  local height=162+rows*48
-  local frame={x=sf.x+(sf.w-width)/2,y=sf.y+math.max(20,(sf.h-height)*0.76),w=width,h=height}
+  local root=key=='root'
+  local sections={
+    {title='Workspace',color=accent,keys={'o','i','b','w','r'}},
+    {title='Controls',color={hex='#A5E4CC'},keys={'s','c','v','d','f'}},
+    {title='Pointer',color={hex='#D2BBFF'},keys={'h','j','k','l','e','t'}}
+  }
+  local footer={}
+  local cols=math.min(math.max(1,math.floor((sf.w-60)/274)),root and 3 or math.ceil(#menu.items/8))
+  cols=math.max(cols,1)
+  local grouped=root and cols==3
+  local rows=0
+  if grouped then
+    local byKey={}
+    for _,section in ipairs(sections) do
+      section.items={}
+      for _,k in ipairs(section.keys) do byKey[k]=section.items end
+    end
+    for _,item in ipairs(menu.items) do
+      local target=byKey[item.key] or footer
+      target[#target+1]=item
+      if target~=footer then rows=math.max(rows,#target) end
+    end
+    for _,section in ipairs(sections) do
+      local order={}
+      for i,k in ipairs(section.keys) do order[k]=i end
+      table.sort(section.items,function(a,b) return order[a.key]<order[b.key] end)
+    end
+    grouped=#footer<=3
+  end
+  if not grouped then rows=math.ceil(#menu.items/cols) end
+  local width=math.min(cols==1 and 440 or cols*302+36,sf.w-36)
+  local top=grouped and 120 or 82
+  local pitch=math.min(44,math.floor((sf.h-top-88)/math.max(1,rows)))
+  local height=top+rows*pitch+(grouped and 74 or 56)
+  local frame={x=sf.x+(sf.w-width)/2,y=sf.y+math.floor((sf.h-height)*.53),w=width,h=height}
   local wasVisible=canvas and canvas:isShowing()
   if not canvas then
     canvas=hs.canvas.new(frame):level('overlay'):behavior({'canJoinAllSpaces','fullScreenAuxiliary','ignoresCycle'})
     canvas:canvasMouseEvents(false,false,false,false)
   else canvas:frame(frame) end
+  local bold='HelveticaNeue-Medium'
   local elements={
-    rect(0,0,width,height,{hex='#10131D',alpha=0.97},22),
-    {type='rectangle',action='stroke',frame={x=0.5,y=0.5,w=width-1,h=height-1},strokeColor={hex='#85839F',alpha=0.32},strokeWidth=1,roundedRectRadii={xRadius=22,yRadius=22}},
-    rect(28,26,4,38,accent,2),
-    text('H Y P E R   G U I D E',44,22,240,10,accent,'.AppleSystemUIFont'),
-    text(menu.title,44,39,width-230,24,ink,'.AppleSystemUIFont'),
-    rect(width-148,29,120,30,{hex='#292638'},9),
-    text(key=='root' and 'CAPS  /  HOLD' or 'CAPS  ›  '..key:upper(),width-136,36,104,11,accent,'Menlo'),
-    text(menu.subtitle,28,83,width-56,12,muted),
-    rect(28,112,width-56,1,{hex='#FFFFFF',alpha=0.075})
+    rect(0,0,width,height,{hex='#17191F',alpha=.985},22),
+    {type='rectangle',action='stroke',frame={x=.5,y=.5,w=width-1,h=height-1},strokeColor={white=1,alpha=.23},strokeWidth=1,roundedRectRadii={xRadius=22,yRadius=22}},
+    rect(23,21,38,38,accent,11),
+    text('⇪',31,24,31,24,{hex='#142945'}),
+    text(root and 'Hyper Guide' or menu.title,75,23,width-224,23,ink,bold)
   }
-  local colWidth=(width-56)/cols
-  for index,item in ipairs(menu.items) do
-    local col=math.floor((index-1)/rows)
-    local row=(index-1)%rows
-    local x,y=28+col*colWidth,128+row*48
-    local keyLabel=({spacebar='SPC',semicolon=';',slash='/'})[item.key] or item.key:upper()
-    table.insert(elements,rect(x,y,34,30,{hex='#242837'},7))
-    table.insert(elements,{type='rectangle',action='stroke',frame={x=x+0.5,y=y+0.5,w=33,h=29},strokeColor={hex='#FFFFFF',alpha=0.10},strokeWidth=1,roundedRectRadii={xRadius=7,yRadius=7}})
-    table.insert(elements,text(keyLabel,x+(#keyLabel>1 and 4 or 12),y+6,30,#keyLabel>1 and 10 or 13,accent,'Menlo'))
-    local labelX=x+47
+  local function add(e) elements[#elements+1]=e end
+  local function cap(k,x,y,color)
+    local value=({spacebar='Space',semicolon=';',slash='/',root='Caps Lock'})[k] or k:upper()
+    local w=k=='root' and 88 or k=='spacebar' and 58 or 30
+    add(rect(x-w,y,w,27,{white=1,alpha=.095},7))
+    local t=text(value,x-w,y+4,w,14,color or ink,bold)
+    t.textAlignment='center'
+    add(t)
+  end
+  cap('root',width-(root and 24 or 63),27,muted)
+  if not root then cap(key,width-24,27,accent) end
+  local colWidth=(width-24)/cols
+  local function entry(item,x,y,w,color)
+    cap(item.key,x+w-14,y,color)
+    local left=x+15
     if item.app then
       if icons[item.app]==nil then
-        local info=hs.application.infoForBundlePath('/Applications/'..item.app..'.app')
-        icons[item.app]=info and hs.image.imageFromAppBundle(info.CFBundleIdentifier) or false
+        local path=item.app=='Finder' and '/System/Library/CoreServices/Finder.app' or '/Applications/'..item.app..'.app'
+        icons[item.app]=hs.fs.attributes(path) and hs.image.iconForFile(path) or false
       end
       if icons[item.app] then
-        table.insert(elements,{type='image',image=icons[item.app],frame={x=labelX,y=y+3,w=24,h=24},imageScaling='scaleProportionally'})
-        labelX=labelX+31
+        add({type='image',image=icons[item.app],frame={x=left,y=y,w=27,h=27},imageScaling='scaleProportionally'})
+      else
+        add(rect(left+2,y+2,23,23,{white=1,alpha=.09},6))
+        add(text(item.label:sub(1,1),left+9,y+5,15,13,accent,bold))
       end
+      left=left+36
     end
-    table.insert(elements,text(item.label,labelX,y+6,x+colWidth-labelX-16,13,ink))
-    if item.group then table.insert(elements,text('›',x+colWidth-21,y+3,14,18,muted)) end
+    local edge=x+w-(item.key=='spacebar' and 80 or 52)
+    if item.group then
+      add(text('›',edge-17,y-2,16,21,muted))
+      edge=edge-20
+    end
+    add(text(item.label,left,y+3,edge-left,16,ink))
   end
-  table.insert(elements,text('RELEASE CAPS TO DISMISS',28,height-25,300,9,muted,'Menlo'))
-  table.insert(elements,text(string.format('%02d  /  AVAILABLE',#menu.items),width-164,height-25,140,9,muted,'Menlo'))
+  for col=1,cols do
+    local x=math.floor(18+(col-1)*colWidth)
+    local w=math.floor(colWidth)-12
+    add(rect(x,76,w,height-140+(grouped and 0 or 16),{hex='#23262E'},14))
+    local section=sections[col]
+    if grouped then
+      add(rect(x+16,96,7,7,section.color,4))
+      add(text(section.title,x+32,89,w-50,15,section.color,bold))
+    end
+    for row=1,rows do
+      local item
+      if grouped then item=section.items[row] else item=menu.items[(col-1)*rows+row] end
+      if item then entry(item,x,top+(row-1)*pitch+math.floor((pitch-27)/2),w,grouped and section.color or accent) end
+    end
+  end
+  if grouped then
+    for i,item in ipairs(footer) do
+      local x=math.floor(18+(i-1)*colWidth)
+      if item.key=='p' then add(rect(x,height-54,colWidth-12,42,{hex='#253B56'},11)) end
+      entry(item,x,height-47,colWidth-12,accent)
+    end
+  else
+    add(text('Release Caps Lock to close',26,height-34,width-148,13,muted))
+    local count=text(#menu.items..' shortcuts',width-140,height-34,114,13,muted)
+    count.textAlignment='right'
+    add(count)
+  end
   canvas:replaceElements(table.unpack(elements))
   canvas:alpha(1)
   if not wasVisible then canvas:show(0.12) end
