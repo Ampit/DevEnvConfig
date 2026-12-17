@@ -7,7 +7,9 @@ Hold Caps Lock for 500 ms to see the available shortcuts. Hold a group key such 
 ## Optional skills reference
 
 With a local `~/.config/local/skill-palette.lua` module installed at build time,
-tap **Hyper + P** and release both keys. The module owns its searchable overlay
+press **Hyper + P**. The palette opens when P goes down. Release Hyper to type.
+While Skills is open, **Hyper + V + J/K** moves down/up without showing the guide.
+The module owns its searchable overlay
 until selection or dismissal. Its `open()` and `close()` functions control the
 panel, and `active` indicates visibility. Without this module the shortcut is
 unassigned. Other layers keep their own P bindings.

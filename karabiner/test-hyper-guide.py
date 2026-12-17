@@ -85,7 +85,16 @@ class LocalKeyboardTest(unittest.TestCase):
             shortcut = rules[-1]['manipulators'][0]
             self.assertEqual(shortcut['from']['key_code'], 'p')
             self.assertEqual(shortcut['conditions'], rules[-2]['manipulators'][0]['conditions'])
-            self.assertIn('skillPalette.open()', shortcut['to_after_key_up'][0]['shell_command'])
+            self.assertEqual(shortcut['from']['modifiers'], {'optional':['any']})
+            self.assertNotIn('to_after_key_up', shortcut)
+            self.assertEqual(len(shortcut['to']), 1)
+            self.assertIn('skillPalette.open()', shortcut['to'][0]['shell_command'])
+            hooks = [action['shell_command'] for rule in rules for m in rule['manipulators']
+                     for phase in ('to', 'to_after_key_up') for action in m.get(phase, [])
+                     if 'hyperGuide.event(' in action.get('shell_command', '')]
+            self.assertEqual(len(hooks), 22)
+            for hook in hooks:
+                self.assertIn('not (skillPalette and skillPalette.active)', hook)
             menu = json.loads((target / 'hyper-guide-menu.json').read_text())
             self.assertIn({'key':'p','label':'Search skills'}, menu['root']['items'])
 

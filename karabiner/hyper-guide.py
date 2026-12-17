@@ -20,7 +20,7 @@ titles={'o':'Daily apps','i':'More apps','w':'Window studio','b':'On the web','s
 labels={'spacebar':'Pomodoro','h':'Pointer left','j':'Pointer down','k':'Pointer up','l':'Pointer right','e':'Left click','t':'Right click'}
 friendly={'volume_increment':'Volume up','volume_decrement':'Volume down','display_brightness_increment':'Brightness up','display_brightness_decrement':'Brightness down','play_or_pause':'Play / pause','fastforward':'Next track','rewind':'Previous track','left_arrow':'Left','right_arrow':'Right','up_arrow':'Up','down_arrow':'Down','page_down':'Page down','page_up':'Page up'}
 def hook(key,state):
- return {'shell_command':f"/opt/homebrew/bin/hs -c 'if hyperGuide then hyperGuide.event(\"{key}\",\"{state}\") end'"}
+ return {'shell_command':f"/opt/homebrew/bin/hs -c 'if hyperGuide and not (skillPalette and skillPalette.active) then hyperGuide.event(\"{key}\",\"{state}\") end'"}
 
 def name(m,layer):
  d=m.get('description','')
@@ -69,9 +69,9 @@ if (root.parent/'local/skill-palette.lua').is_file():
  assert not any(m.get('from',{}).get('key_code')=='p' and any(c.get('name')=='hyper' and c.get('value')==1 for c in m.get('conditions',[])) for r in rules for m in r['manipulators']), 'Hyper P is already assigned'
  command = """/opt/homebrew/bin/hs -c 'if skillPalette and skillPalette.active then skillPalette.close() else skillPalette=dofile(os.getenv("HOME").."/.config/local/skill-palette.lua"); skillPalette.open() end'"""
  rules.append({'description':'Hyper Guide: skill palette','manipulators':[{
-  'type':'basic','from':{'key_code':'p'},
+  'type':'basic','from':{'key_code':'p','modifiers':{'optional':['any']}},
   'conditions':copy.deepcopy(root_command['conditions']),
-  'to':[], 'to_after_key_up':[{'shell_command':command}]
+  'to':[{'shell_command':command}]
  }]})
  menus['root']['items'].append({'key':'p','label':'Search skills'})
 menus['root']['items'].sort(key=lambda i:(not i.get('group',False),i['key']))
