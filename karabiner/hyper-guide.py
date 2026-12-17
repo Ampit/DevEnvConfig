@@ -65,6 +65,15 @@ rules.append({'description':'Hyper Guide: toggle hints','manipulators':[{
  'to':[], 'to_after_key_up':[{'shell_command':"/opt/homebrew/bin/hs -c 'if hyperGuide then hyperGuide.toggle() end'"}]
 }]})
 menus['root']['items'].append({'key':'slash','label':'Toggle Hyper Guide'})
+if (root.parent/'local/skill-palette.lua').is_file():
+ assert not any(m.get('from',{}).get('key_code')=='p' and any(c.get('name')=='hyper' and c.get('value')==1 for c in m.get('conditions',[])) for r in rules for m in r['manipulators']), 'Hyper P is already assigned'
+ command = """/opt/homebrew/bin/hs -c 'if skillPalette and skillPalette.active then skillPalette.close() else skillPalette=dofile(os.getenv("HOME").."/.config/local/skill-palette.lua"); skillPalette.open() end'"""
+ rules.append({'description':'Hyper Guide: skill palette','manipulators':[{
+  'type':'basic','from':{'key_code':'p'},
+  'conditions':copy.deepcopy(root_command['conditions']),
+  'to':[], 'to_after_key_up':[{'shell_command':command}]
+ }]})
+ menus['root']['items'].append({'key':'p','label':'Search skills'})
 menus['root']['items'].sort(key=lambda i:(not i.get('group',False),i['key']))
 (root/'hyper-guide-menu.json').write_text(json.dumps(menus,indent=2))
 new=json.dumps(data,indent=2)

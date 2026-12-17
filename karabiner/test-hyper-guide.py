@@ -74,6 +74,21 @@ class LocalKeyboardTest(unittest.TestCase):
             self.assertEqual((work_dir / 'command-receiver.json').read_bytes(),
                              (personal_dir / 'command-receiver.json').read_bytes())
 
+    def test_palette_is_optional_and_root_only(self):
+        with tempfile.TemporaryDirectory() as root:
+            base = Path(root)
+            (base / 'local').mkdir()
+            (base / 'local/skill-palette.lua').touch()
+            result, target = generate(base)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            rules = json.loads((target / 'karabiner.json').read_text())['profiles'][0]['complex_modifications']['rules']
+            shortcut = rules[-1]['manipulators'][0]
+            self.assertEqual(shortcut['from']['key_code'], 'p')
+            self.assertEqual(shortcut['conditions'], rules[-2]['manipulators'][0]['conditions'])
+            self.assertIn('skillPalette.open()', shortcut['to_after_key_up'][0]['shell_command'])
+            menu = json.loads((target / 'hyper-guide-menu.json').read_text())
+            self.assertIn({'key':'p','label':'Search skills'}, menu['root']['items'])
+
     def test_malformed_removal_fails_before_writing_guide(self):
         with tempfile.TemporaryDirectory() as root:
             result, target = generate(Path(root), {'remove': ['o.h']})

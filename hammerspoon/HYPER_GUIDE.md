@@ -6,14 +6,11 @@ Hold Caps Lock for 500 ms to see the available shortcuts. Hold a group key such 
 
 ## Optional skills reference
 
-Hold Caps Lock until the root panel appears. Keep holding it and tap **G** for
-Skills. Left and Right change groups, Up and Down show examples, and releasing
-Caps closes the panel. These keys apply only while the root or skills panel is
-visible. Browsing leaves the foreground application in place and runs no prompts.
-
-The optional `~/.config/local/skills.json` contains a list of groups with a
-`title` and up to ten `items`, each with a `name`, `goal` and `example`.
-Without a valid local catalog, the regular shortcut guide works as before.
+With a local `~/.config/local/skill-palette.lua` module installed at build time,
+tap **Hyper + P** and release both keys. The module owns its searchable overlay
+until selection or dismissal. Its `open()` and `close()` functions control the
+panel, and `active` indicates visibility. Without this module the shortcut is
+unassigned. Other layers keep their own P bindings.
 
 ## Current shortcuts
 
