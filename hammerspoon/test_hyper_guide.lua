@@ -8,7 +8,7 @@ for _, k in ipairs({'o','i','b','w','r','s','c','v','d','f','h','j','k','l','e',
 end
 local signals={}
 for i,key in ipairs({'down','up','back','o','skills'}) do
-  signals[key]={key_code='f'..i,modifiers={'left_command','left_control',i==5 and 'left_option' or 'left_shift'}}
+  signals[key]={key_code='f'..i,modifiers={i==5 and 'left_option' or 'left_shift'}}
 end
 hs = {
  keycodes={map={f1=1,f2=2,f3=3,f4=4,f5=5}},
@@ -48,7 +48,7 @@ for _,item in ipairs(items) do assert(labels[item.label]==1,item.key) end
 m.show('o')
 assert(labels.Apps and not labels.Workspace)
 -- Reproduce the captured held=true / visible=true state when release delivery is lost.
-if inputCallback then inputCallback({getType=function() return 1 end,getFlags=function() return {} end}) end
+if inputCallback then inputCallback({getType=function() return 1 end,getKeyCode=function() return 0 end,getFlags=function() return {} end}) end
 flush();assert(not visible,'guide remained visible after completing a shortcut with a missed release')
 m.event('o','up');flush();assert(not visible,'late layer release must not reopen a dismissed guide')
 m.event('root','up');m.event('root','down');flush();assert(visible,'next hold must show guide again')
@@ -57,7 +57,7 @@ m.event('root','down');if inputCallback then inputCallback({getType=function() r
 local function pulse(code)
   for _,kind in ipairs({1,5}) do
     assert(inputCallback({getType=function() return kind end,getKeyCode=function() return code end,
-      getFlags=function() return {cmd=true,ctrl=true,shift=code~=5,alt=code==5} end}))
+      getFlags=function() return {shift=code~=5,alt=code==5} end}))
   end
   flush()
 end
@@ -65,7 +65,9 @@ pulse(1);assert(visible and m.current=='root')
 pulse(4);assert(visible and m.current=='o')
 pulse(3);assert(visible and m.current=='root')
 pulse(2);assert(not visible)
-pulse(4);assert(not m.held and not visible)
+pulse(4);assert(m.held and visible and m.current=='o');pulse(2)
+assert(not inputCallback({getType=function()return 1 end,getKeyCode=function()return 4 end,
+  getFlags=function()return {ctrl=true,shift=true} end}),'app chord swallowed')
 pulse(1);flush(15);assert(not m.held and not visible)
 pulse(1);inputCallback({getType=function() return 6 end,location=function() return {x=0,y=120} end})
 assert(not m.held and not visible)

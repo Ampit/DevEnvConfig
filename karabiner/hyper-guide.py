@@ -21,22 +21,37 @@ labels={'spacebar':'Pomodoro','h':'Pointer left','j':'Pointer down','k':'Pointer
 friendly={'volume_increment':'Volume up','volume_decrement':'Volume down','display_brightness_increment':'Brightness up','display_brightness_decrement':'Brightness down','play_or_pause':'Play / pause','fastforward':'Next track','rewind':'Previous track','left_arrow':'Left','right_arrow':'Right','up_arrow':'Up','down_arrow':'Down','page_down':'Page down','page_up':'Page up'}
 # Explicit slots must match on both Macs, even when a local shortcut is omitted.
 # Only one layer can be held, so all layers share the return-to-root signal.
+# Stay out of the Command + Control dictation chord, including transient presses.
 slots = {
- 'left_shift': ['down','up','back','o','i','w','b','s'],
- 'left_option': ['v','c','r','d','f','toggle','skills'],
+ 'left_option': {13:'down',14:'up',15:'back',16:'o',17:'i',18:'w',19:'b',20:'s'},
+ 'left_control': {14:'v',15:'c',17:'r',18:'d',19:'f',20:'skills'},
+ 'left_shift': {20:'toggle'},
 }
-signals = {}
-for modifier, actions in slots.items():
- for index, action in enumerate(actions,13):
-  signals[action]={'key_code':f'f{index}','modifiers':['left_command','left_control',modifier],'repeat':False}
+signals = {action: {'key_code':f'f{index}','modifiers':[modifier],'repeat':False}
+           for modifier, keys in slots.items() for index, action in keys.items()}
 assert set(signals)==set(titles)|{'down','up','back','toggle','skills'}
 for binding in json.loads((root/'command-receiver.json').read_text()):
  for signal in signals.values():
   assert (signal['key_code'],set(signal['modifiers'])) != (binding['key'],set(binding['modifiers'])), 'Guide signal conflicts with a command'
 menus['root']['signals']=signals
 
-def hook(key,state):
- return signals[state if key=='root' else key if state=='down' else 'back']
+def guide_hooks(m,key):
+ # A second key cancels the hold timer. Quick shortcuts emit only their action.
+ active={'type':'variable_if','name':'guide_active','value':1}
+ waiting=[dict(active,value=0),dict(active,name='hyper')]
+ reset={'set_variable':{'name':'guide_active','value':0}}
+ root_key=key=='root'
+ signal=signals['down' if root_key else key]
+ m['parameters']={'basic.to_if_held_down_threshold_milliseconds':500}
+ m['to_if_held_down']=[
+  dict(signal,conditions=waiting),
+  {'set_variable':{'name':'guide_active','value':1},'conditions':waiting},
+ ]
+ # Once visible, switching layers needs no second hold.
+ m['to'].append(reset if root_key else dict(signal,conditions=[active]))
+ release=m.setdefault('to_after_key_up',[])
+ release.append(dict(signals['up' if root_key else 'back'],conditions=[active]))
+ if root_key:release.append(reset)
 
 def name(m,layer):
  d=m.get('description','')
@@ -62,7 +77,7 @@ for rule in data['profiles'][0]['complex_modifications']['rules']:
   variable=next((t['set_variable']['name'] for t in m.get('to',[]) if 'set_variable' in t and t['set_variable']['value']==1),None)
   if variable=='hyper' or (variable and variable.startswith('hyper_sublayer_')):
    key='root' if variable=='hyper' else variable.removeprefix('hyper_sublayer_')
-   m['to'].append(hook(key,'down'));m.setdefault('to_after_key_up',[]).append(hook(key,'up'))
+   guide_hooks(m,key)
    if key!='root':
     menus[key]={'title':titles[key],'subtitle':'Keep Hyper held. Choose your next key.','items':[]}
     menus['root']['items'].append({'key':key,'label':titles[key],'group':True})
@@ -71,6 +86,10 @@ for rule in data['profiles'][0]['complex_modifications']['rules']:
    if k in labels:menus['root']['items'].append({'key':k,'label':labels[k]})
   else:
    layer=next((str(c['name']).removeprefix('hyper_sublayer_') for c in m.get('conditions',[]) if str(c.get('name','')).startswith('hyper_sublayer_') and c.get('value')==1),None)
+   if layer in ('o','i'):
+    # Release the receiver modifiers even if the user overlaps two app keys.
+    for output in m['to']:
+     if output.get('key_code','').startswith('f') and 'modifiers' in output:output['repeat']=False
    if layer in menus:menus[layer]['items'].append({'key':m['from']['key_code'],'label':name(m,layer),**({'app':name(m,layer)} if layer in ['o','i'] else {})})
 rules=data['profiles'][0]['complex_modifications']['rules']
 assert not any(m.get('from',{}).get('key_code')=='slash' for r in rules for m in r.get('manipulators',[])), 'Slash is already mapped; check conflicts before installing toggle'

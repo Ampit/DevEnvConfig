@@ -30,4 +30,24 @@ hs.json.read=function() return {} end
 local receiver=dofile(directory .. '/command_receiver.lua')
 receiver.run(command)
 assert(receiver.lastCommand==nil and next(receiver.tasks)==nil)
+local starts,activations=0,0
+local minimized,success=false,true
+package.loaded.pointer_navigation={keyboardSwitch=function()end}
+hs.task={new=function() return {start=function() starts=starts+1;return true end} end}
+local app={
+  path=function() return '/Applications/Example.app' end,
+  isHidden=function()return false end,isFrontmost=function()return false end,
+  mainWindow=function()return {isMinimized=function()return minimized end}end,
+  activate=function()activations=activations+1;return success end,
+}
+local running={app}
+hs.application={infoForBundlePath=function()return {CFBundleIdentifier='example'}end,
+  applicationsForBundleID=function()return running end}
+local function switch() receiver.run("open -a 'Example.app'") end
+for _=1,100 do switch() end
+assert(activations==100 and starts==0)
+minimized=true;switch();assert(starts==1 and activations==100)
+minimized=false;success=false;switch();assert(starts==2 and activations==101)
+running={};switch();assert(starts==3)
+running={app,app};switch();assert(starts==4)
 print('App override checks passed: defaults, disable, replacement, menu, validation, receiver')

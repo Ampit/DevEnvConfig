@@ -96,6 +96,7 @@ class LocalKeyboardTest(unittest.TestCase):
             self.assertNotIn('/opt/homebrew/bin/hs', json.dumps(rules))
             for signal in signals.values():
                 self.assertIs(signal['repeat'], False)
+                self.assertEqual(len(signal['modifiers']), 1)
             held = set()
             for rule in rules:
                 for m in rule['manipulators']:
@@ -104,8 +105,21 @@ class LocalKeyboardTest(unittest.TestCase):
                         if var == 'hyper' or var.startswith('hyper_sublayer_'):
                             key = 'down' if var == 'hyper' else var.removeprefix('hyper_sublayer_')
                             held.add(key)
-                            self.assertEqual(m['to'][-1], signals[key])
-                            self.assertEqual(m['to_after_key_up'][-1], signals['up' if key == 'down' else 'back'])
+                            self.assertEqual(m['parameters']['basic.to_if_held_down_threshold_milliseconds'],500)
+                            active = {'type':'variable_if','name':'guide_active','value':1}
+                            waiting = [dict(active,value=0),dict(active,name='hyper')]
+                            self.assertEqual(m['to_if_held_down'][0], dict(signals[key],conditions=waiting))
+                            self.assertEqual(m['to_if_held_down'][1]['set_variable'], {'name':'guide_active','value':1})
+                            if key == 'down':
+                                self.assertTrue(all('set_variable' in t for t in m['to']))
+                            else:
+                                self.assertEqual(m['to'][-1], dict(signals[key],conditions=[active]))
+                            release = signals['up' if key == 'down' else 'back']
+                            self.assertIn(dict(release,conditions=[active]),m['to_after_key_up'])
+                    if any(c.get('name') in ('hyper_sublayer_o','hyper_sublayer_i') and c.get('value')==1
+                           for c in m.get('conditions',[])):
+                        self.assertEqual(len(m['to']),1)
+                        self.assertIs(m['to'][0]['repeat'],False)
             self.assertEqual(held, set(signals) - {'skills','toggle','up','back'})
             self.assertIn({'key':'p','label':'Search skills'}, menu['root']['items'])
 

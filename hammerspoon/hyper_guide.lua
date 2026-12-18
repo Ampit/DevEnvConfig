@@ -159,7 +159,7 @@ function M.event(key,state)
   expiry=hs.timer.doAfter(15,M.dismiss)
   if not M.enabled then return end
   if pending then pending:stop() end
-  pending=hs.timer.doAfter(canvas and canvas:isShowing() and 0.02 or 0.50,function()
+  pending=hs.timer.doAfter(0.02,function()
     pending=nil
     if M.held then M.show(M.layer or 'root') end
   end)
@@ -180,9 +180,10 @@ function M.snapshot(path)
   if canvas then canvas:imageFromCanvas():saveToFile(path) end
 end
 local events=hs.eventtap.event.types
-local banks={shift={},alt={}}
+local banks={shift={},alt={},ctrl={}}
+local modifiers={left_shift='shift',left_option='alt',left_control='ctrl'}
 for action,signal in pairs(menus.root.signals or {}) do
-  local bank=signal.modifiers[3]=='left_shift' and banks.shift or banks.alt
+  local bank=banks[assert(modifiers[signal.modifiers[1]])]
   bank[assert(hs.keycodes.map[signal.key_code])]=action
 end
 
@@ -190,9 +191,18 @@ end
 function M.receive(event)
   local kind=event:getType()
   if kind~=events.keyDown and kind~=events.keyUp then return false end
+  local code=event:getKeyCode()
+  if not (banks.shift[code] or banks.alt[code] or banks.ctrl[code]) then return false end
   local flags=event:getFlags()
-  if not (flags.cmd and flags.ctrl) or flags.shift==flags.alt then return false end
-  local action=(flags.shift and banks.shift or banks.alt)[event:getKeyCode()]
+  if flags.cmd then return false end
+  local bank
+  for modifier,keys in pairs(banks) do
+    if flags[modifier] then
+      if bank then return false end
+      bank=keys
+    end
+  end
+  local action=bank and bank[code]
   if not action then return false end
   if kind==events.keyUp then return true end
   if action=='skills' then
@@ -216,6 +226,8 @@ function M.receive(event)
   elseif action=='back' then
     if M.layer then M.event(M.layer,'up') end
   else
+    -- Holding a layer directly cancels the root hold in Karabiner.
+    M.held=true
     M.event(action,'down')
   end
   return true
@@ -235,7 +247,7 @@ M.input=hs.eventtap.new({events.keyDown,events.keyUp,events.leftMouseDown,events
     return false
   end
   if M.receive(event) then return true end
-  if event:getType()~=events.keyUp then M.dismiss() end
+  if M.held and event:getType()~=events.keyUp then M.dismiss() end
   return false
 end):start()
 return M

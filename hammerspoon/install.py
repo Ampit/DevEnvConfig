@@ -7,6 +7,7 @@ from pathlib import Path
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true', help='verify links without changing files')
 parser.add_argument('--guide-only', action='store_true', help='update only the guide and its startup link on an existing installation')
+parser.add_argument('--with-receiver', action='store_true', help='include the command receiver in a guide-only update')
 args = parser.parse_args()
 source = Path(__file__).resolve().parent
 runtime = Path.home() / '.hammerspoon'
@@ -15,7 +16,7 @@ if args.guide_only:
     for name in names[2:]:
         if not (runtime / name).is_file():
             parser.error(f'Missing existing runtime module: {name}')
-    names = names[:2]
+    names = names[:3] if args.with_receiver else names[:2]
 pending = []
 for name in names:
     src, dst = source / name, runtime / name

@@ -50,8 +50,9 @@ An open panel does not migrate. Moving the pointer to a screen edge dismisses
 it. Release and press Hyper again after switching. A guide left behind by a
 missing release closes after 15 seconds without a layer change.
 
-Both Macs need the same signal map. Karabiner sends short Command + Control
-chords with Shift + F13–F20 or Option + F13–F19. Hammerspoon consumes them
+Both Macs need the same signal map. Karabiner waits for a 500 ms hold
+before sending guide events. A quick app shortcut sends only its action.
+The guide uses F13–F20 with a single modifier to avoid the dictation chord. Hammerspoon consumes them
 before ordinary key handling. The guide and palette use the same receiver,
 so the navigation layer stays silent while searching. Rebuild and reload both
 Macs together. Test physical input in each direction because local injection

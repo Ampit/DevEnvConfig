@@ -2,12 +2,37 @@ local apps = require('app_overrides')
 local M = {hotkeys = {}, tasks = {}, lastCommand = nil, dryRun = false}
 local bindings = assert(hs.json.read(os.getenv('HOME') .. '/.config/karabiner/command-receiver.json'))
 
+-- Avoid competing open processes when switching between running apps.
+-- Leave launching, reopening windows and ambiguous installs to Launch Services.
+local bundleIDs={}
+local function activate(name)
+  local path=name=='Finder' and '/System/Library/CoreServices/Finder.app' or '/Applications/'..name..'.app'
+  local id=bundleIDs[path]
+  if not id then
+    local info=hs.application.infoForBundlePath(path)
+    id=info and info.CFBundleIdentifier
+    if not id then return false end
+    bundleIDs[path]=id
+  end
+  local running=hs.application.applicationsForBundleID(id)
+  if #running~=1 or running[1]:path()~=path then return false end
+  local app=running[1]
+  if app:isHidden() or app:isFrontmost() then return false end
+  local window=app:mainWindow()
+  return window and not window:isMinimized() and app:activate()
+end
+
 function M.run(command)
   command = apps.command(command)
   M.lastCommand = command
   if not command then return end
   if M.dryRun then return end
   require('pointer_navigation').keyboardSwitch()
+  local name=command:match("^open %-a '([^'/]+)%.app'$")
+  if name then
+    local ok,activated=pcall(activate,name)
+    if ok and activated then return end
+  end
   local direction = command:match("^/usr/bin/open %-g 'hammerspoon://focus%-(%a+)'$")
   if direction then return require('directional_focus').focus(direction) end
   local task
