@@ -10,6 +10,12 @@ type CommandBinding = {
 
 const bindings: CommandBinding[] = [
   {
+    command: "open -a 'Grok Bot.app'",
+    key: "f19",
+    modifiers: ["left_control", "left_option", "left_shift"],
+    receiverModifiers: ["ctrl", "alt", "shift"]
+  },
+  {
     "command": "open -a 'T3 Code (Nightly).app'",
     "key": "f13",
     "modifiers": [
@@ -120,7 +126,7 @@ const bindings: CommandBinding[] = [
     ]
   },
   {
-    "command": "open -a 'Cursor.app'",
+    "command": "open -a 'Grok Build.app'",
     "key": "f17",
     "modifiers": [
       "left_option",

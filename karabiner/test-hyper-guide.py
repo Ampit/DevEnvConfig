@@ -67,6 +67,11 @@ class LocalKeyboardTest(unittest.TestCase):
             self.assertEqual(work_config, expected)
             personal_guide = json.loads((personal_dir / 'hyper-guide-menu.json').read_text())
             work_guide = json.loads((work_dir / 'hyper-guide-menu.json').read_text())
+            for guide in (personal_guide, work_guide):
+                apps = {item['key']: item.get('app') for item in guide['o']['items']}
+                self.assertEqual(apps['v'], 'Grok Build')
+                self.assertEqual(apps['r'], 'Grok Bot')
+                self.assertNotIn('Cursor', apps.values())
             expected_guide = copy.deepcopy(personal_guide)
             self.assertEqual(next(i['app'] for i in personal_guide['o']['items'] if i['key'] == 'h'), 'Google Chrome')
             expected_guide['o']['items'] = [i for i in expected_guide['o']['items'] if i['key'] != 'h']

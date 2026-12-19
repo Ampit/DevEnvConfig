@@ -27,8 +27,9 @@ Hyper means holding Caps Lock. For a layer sequence, keep Caps Lock and the laye
 | Hyper + V, then H/J/K/L | Arrow keys: left/down/up/right |
 | Hyper + V, then U/I | Page down/up |
 | Hyper + V, then N/M | Scroll down/up |
-| Hyper + O, then V | Open IntelliJ IDEA OSS when enabled locally |
-| Hyper + I, then V | Open Cursor |
+| Hyper + O, then R | Open Grok Bot |
+| Hyper + O, then V | Open Grok Build |
+| Hyper + I, then V | Open IntelliJ IDEA OSS when enabled locally |
 
 V is the **Arrows & scrolling** layer, not an app launcher by itself. Agent Orchestrator has no active shortcut. App overrides in `local/apps.json` can disable or replace launchers on one Mac; the guide reflects those choices.
 
