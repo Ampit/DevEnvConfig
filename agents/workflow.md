@@ -18,8 +18,10 @@ personal instruction files or setup pointers to client code for this workflow.
   Yield while queued and continue unrelated work. Require a successful grant.
   On timeout or unknown ownership, stop device work. Never bypass the queue.
 - After grant, check device_list. If discovery is incomplete or another
-  simulator is running, release and report. Use T3 device_open with explicit
-  host and device IDs and its bound command. One device across both platforms.
+  simulator is running, release and report. Before T3 device_open, run
+  `{{HOME}}/.local/bin/fleet simulator pin DEVICE_ID` with the exact device ID
+  and require success. Use the explicit host and pinned device with T3
+  device_open and its bound command. One device across both platforms.
   Disable parallel test clones. Run multi-device checks sequentially.
   Never start a second simulator, including within the same thread.
 - On every exit close only your own devices via device_close with shutdown=true,
