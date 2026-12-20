@@ -10,6 +10,23 @@ Shared preferences belong in DevEnvConfig; machine tooling and routing in Fleet;
 private client status and access records stay outside Git on Devbox. Do not add
 personal instruction files or setup pointers to client code for this workflow.
 
+## Personal Mac simulator queue
+
+- From any host, before opening, booting or running tests on a Personal Mac
+  iOS Simulator or Android Emulator, run `{{HOME}}/.local/bin/fleet simulator acquire`
+  on your thread's host. Use your T3 thread ID with `--thread` if needed.
+  Yield while queued and continue unrelated work. Require a successful grant.
+  On timeout or unknown ownership, stop device work. Never bypass the queue.
+- After grant, check device_list. If discovery is incomplete or another
+  simulator is running, release and report. Use T3 device_open with explicit
+  host and device IDs and its bound command. One device across both platforms.
+  Disable parallel test clones. Run multi-device checks sequentially.
+  Never start a second simulator, including within the same thread.
+- On every exit close only your own devices via device_close with shutdown=true,
+  verify with device_list, report any remaining device, and run
+  `{{HOME}}/.local/bin/fleet simulator release`. Release before waiting for review.
+  Read Fleet's docs/simulator.md for recovery. Never take over another session.
+
 ## Task ownership
 
 - **Todoist is Amar's daily list.** Put only actions Amar personally needs to
