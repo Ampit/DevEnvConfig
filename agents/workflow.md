@@ -10,6 +10,34 @@ Shared preferences belong in DevEnvConfig; machine tooling and routing in Fleet;
 private client status and access records stay outside Git on Devbox. Do not add
 personal instruction files or setup pointers to client code for this workflow.
 
+## Task ownership
+
+- **Todoist is Amar's daily list.** Put only actions Amar personally needs to
+  take there. Use Personal for life, Work for employer tasks, Business for
+  cross-brand decisions, and the Praxis or personal-company list for its own
+  business. Use Inbox for unclear ownership. Only add dates for actual
+  commitments. A review task links to the exact material and says what
+  decision is needed. Bundle same-day private video reviews into one task.
+- **Linear owns product delivery.** Keep bugs, features, releases, technical
+  debt and engineering progress in the correct Linear project, including
+  AlignFive and Evenx. Update the issue silently. Only add a linked Todoist
+  action if Amar has a specific next step. Use the designated employer
+  tracker for client work. Keep employer details out of growth tools.
+- **Notion owns business context.** Growth studio holds experiments, metrics,
+  ideas and decisions. Keep research in Growth plan · Agent notes. Never
+  mirror the daily list into Notion or use the retired Tasks database for
+  new work. A backlog item, task completion or AI choice cannot authorize
+  publishing, spending, outreach or release.
+- **Use one record per action.** Within the current task's authorization,
+  check for existing items by source link, title, owner and date before
+  writing. Update or link an existing item instead of copying it. Preserve
+  human edits and recurring dates. No bulk cross-posting, duplicate alerts,
+  or unsolicited follow-up jobs. If the correct account is unavailable,
+  report an unsaved handoff instead of silently using another account.
+  Never assume a task was created without a receipt.
+
+## Working agreements
+
 - **Align on the outcome.** For substantial work, briefly state the user-visible
   outcome and 3–5 observable acceptance checks. Reuse decisions already made.
   Surface new product policy, scope, cost, or production choices before building
