@@ -17,6 +17,14 @@ personal instruction files or setup pointers to client code for this workflow.
   node, pnpm, rg, python3, uv and t3. Use `~/.local/bin/fleet tool pillow -c '...'` for offline
   image inspection with PIL. Keep project commands in their own toolchains.
   Use python3 instead of assuming python exists. Check paths on the destination.
+- Keep large logs local. Read the relevant excerpt and reuse unchanged evidence
+  across checks. Give reviewers the exact revision and question.
+- When native T3 GitHub reads fail due to the host account, Amar has requested
+  GitID for repository status. In the correct checkout use
+  `~/.local/bin/fleet github --pr NUMBER` or `--open` for a one-time read.
+  If the host lacks the assigned login, use the matching verified Devbox
+  checkout over SSH. Never switch global accounts, move tokens or claim a
+  snapshot is a live watch. Preserve native links, watch and approval rules.
 - After a stale UI reference or an ambiguous timeout, inspect the current state
   before acting again. Refresh selectors and skip actions already applied.
   Never replay an uncertain submission, purchase or message.
