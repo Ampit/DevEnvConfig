@@ -10,6 +10,20 @@ Shared preferences belong in DevEnvConfig; machine tooling and routing in Fleet;
 private client status and access records stay outside Git on Devbox. Do not add
 personal instruction files or setup pointers to client code for this workflow.
 
+## Avoid repeating failed work
+
+- For standalone host commands missing from PATH (especially over SSH), use
+  `~/.local/bin/fleet tool NAME ARGS...` on the executing host. Supports
+  node, pnpm, rg, python3, uv and t3. Use `~/.local/bin/fleet tool pillow -c '...'` for offline
+  image inspection with PIL. Keep project commands in their own toolchains.
+  Use python3 instead of assuming python exists. Check paths on the destination.
+- After a stale UI reference or an ambiguous timeout, inspect the current state
+  before acting again. Refresh selectors and skip actions already applied.
+  Never replay an uncertain submission, purchase or message.
+- Before requesting an optional repeat review, check the revision, prior findings
+  and coverage. Reuse matching results. Scope follow-ups to changed code or
+  unresolved concerns. Keep user-requested and required reviews intact.
+
 ## Personal Mac simulator queue
 
 - From any host, before opening, booting or running tests on a Personal Mac
