@@ -106,6 +106,10 @@ __pycache__/
 
 /cliamp/
 
+# Per-machine integrations, installed skills and webhook credentials
+/grokbot/notify.env
+/opencode/opencode.json
+/opencode/skills/hex/
 /opencode/service.json
 /opencode/AGENTS.md
 

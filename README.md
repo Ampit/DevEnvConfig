@@ -51,6 +51,16 @@ Helix configuration remains shared.
 Machine-local files stay where their applications expect them. Excluding files from
 Git does not remove earlier copies from Git history.
 
+## OpenCode and Grok on each Mac
+
+Keep shared OpenCode model settings in `opencode/opencode.jsonc`. Each Mac owns
+its own `opencode/opencode.json` for plugins and MCP connections. On a **new**
+Mac only, use `opencode/opencode.example.json` as a starting point if the local
+file is absent. Preserve an existing file when migrating. Hex installs its own
+skill under `opencode/skills/hex/`. Grok webhook credentials in
+`grokbot/notify.env` stay private on their original host. Do not copy these
+files between machines or commit them.
+
 ## Review and apply updates
 
 Run from `~/.config`:

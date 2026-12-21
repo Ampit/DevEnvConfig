@@ -57,6 +57,12 @@ class ConfigSafetyTests(unittest.TestCase):
         self.assertEqual(copies[0].read_text(), 'local-change')
         self.assertEqual(copies[0].stat().st_mode & 0o777, 0o600)
 
+    def test_machine_integrations_stay_local_and_model_settings_still_sync(self):
+        for name in ('opencode/opencode.json', 'opencode/skills/hex/SKILL.md', 'grokbot/notify.env'):
+            self.assertTrue(ctl.local_path(name))
+        for name in ('opencode/opencode.jsonc', 'opencode/opencode.example.json', 'opencode/plugins/shared.js'):
+            self.assertFalse(ctl.local_path(name))
+
     def test_dirty_checkout_blocks_update_before_fetch(self):
         self.write('shared', 'initial')
         self.commit()
