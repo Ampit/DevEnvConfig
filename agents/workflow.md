@@ -34,7 +34,7 @@ personal instruction files or setup pointers to client code for this workflow.
 
 ## Personal Mac simulator queue
 
-- From any host, before opening, booting or running tests on a Personal Mac
+- From any host, before creating, opening, booting or running tests on a Personal Mac
   iOS Simulator or Android Emulator, run `{{HOME}}/.local/bin/fleet simulator acquire`
   on your thread's host. Use your T3 thread ID with `--thread` if needed.
   Yield while queued and continue unrelated work. Require a successful grant.
@@ -46,6 +46,20 @@ personal instruction files or setup pointers to client code for this workflow.
   device_open and its bound command. One device across both platforms.
   Disable parallel test clones. Run multi-device checks sequentially.
   Never start a second simulator, including within the same thread.
+- Reuse the Personal Mac QA defaults from device_list, iOS AlignFive header Max
+  (`4654F900-BA07-40F7-9979-2C3FCC33E87B`) and Android `AlignFive_QA`.
+  Respect project isolation and existing holds. Never erase shared devices or
+  use review devices without explicit authorization. If a test requires another
+  device, reuse a compatible authorized one first. Add `--reason hardware`
+  (screen size, OS or model), `--reason isolation` (clean or separate state),
+  or `--reason user-review` (explicit user request) to the first pin.
+- Only create a temporary device when no allowed device works. Under the
+  reservation, create it shut down, register its exact data directory on
+  Personal Mac immediately with fleet artifact, then list and pin before use.
+  Before releasing, after verified shutdown remove only your own reproducible
+  temporary device by exact ID, verify absence and record-removed. If held,
+  needed or uncertain, retain and report the ID and reason. Never delete a
+  pre-existing device as routine cleanup.
 - On every exit close only your own devices via device_close with shutdown=true,
   verify with device_list, report any remaining device, and run
   `{{HOME}}/.local/bin/fleet simulator release`. Release before waiting for review.
