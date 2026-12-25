@@ -11,7 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ('1Password/', 'Questrade/', 'mole/', 'zed/', 'firebase/', 'herdr/', 'gitid/', 'gh/hosts.yml', 'karabiner/automatic_backups/',
-         'ghostty/config.before-', 'local/', 'grokbot/notify.env', 'opencode/opencode.json', 'opencode/skills/hex/')
+         'ghostty/config.before-', 'local/', 'grokbot/notify.env',
+         'higgsfield/config.json', 'higgsfield/credentials.json', 'opencode/opencode.json', 'opencode/skills/hex/')
 COMPONENTS = ('keyboard', 'neovim', 'terminal', 'other')
 
 

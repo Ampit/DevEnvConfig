@@ -336,7 +336,7 @@ def apply_files(home, batch, backup, plugin_change=False):
         raise
 
 
-def synchronize(repo, home, host, bootstrap=False, fetch=True):
+def synchronize(repo, home, host, bootstrap=False, fetch=True, *, fetched_commit=None):
     state = home / '.local/state/fleet/config'
     state.mkdir(parents=True, exist_ok=True, mode=0o700)
     with (state / 'lock').open('w') as lock:
@@ -351,7 +351,12 @@ def synchronize(repo, home, host, bootstrap=False, fetch=True):
                                     'agent_base_lengths', 'agent_state', 'agent_reason'] if k in old}
         report.update(host=host, checked_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
         try:
-            if fetch:
+            if fetched_commit is not None:
+                tracking = 'origin/main' if host == 'devbox' else 'devbox-config/main'
+                if git(repo, 'rev-parse', tracking) != fetched_commit:
+                    raise RuntimeError('Published revision changed during sync; retry')
+                ref = fetched_commit
+            elif fetch:
                 if host == 'devbox':
                     git(repo, 'fetch', 'origin', 'main')
                     ref = 'origin/main'

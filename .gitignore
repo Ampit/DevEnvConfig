@@ -108,6 +108,8 @@ __pycache__/
 
 # Per-machine integrations, installed skills and webhook credentials
 /grokbot/notify.env
+/higgsfield/config.json
+/higgsfield/credentials.json
 /opencode/opencode.json
 /opencode/skills/hex/
 /opencode/service.json

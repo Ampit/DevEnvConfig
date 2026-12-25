@@ -37,6 +37,15 @@ class ConfigSafetyTests(unittest.TestCase):
         self.run_git('add', '.')
         self.run_git('commit', '-qm', 'fixture')
 
+    def test_higgsfield_private_paths(self):
+        self.write('.gitignore', (Path(__file__).resolve().parents[1] / '.gitignore').read_text())
+        for name in ('config.json', 'credentials.json'):
+            path = 'higgsfield/' + name
+            self.assertTrue(ctl.local_path(path))
+            self.write(path, 'fixture')
+            self.assertEqual(self.run_git('check-ignore', path), path)
+        self.assertFalse(ctl.local_path('higgsfield/other.json'))
+
     def test_protect_preserves_modified_local_files_and_sessions(self):
         self.write('herdr/config.toml', 'original')
         self.write('gh/hosts.yml', 'fake-login')

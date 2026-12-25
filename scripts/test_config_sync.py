@@ -210,6 +210,17 @@ class AgentGuidanceSafety(unittest.TestCase):
         self.assertEqual(customized.read_text(), 'keep this edit')
         self.assertEqual((self.home / '.codex/AGENTS.md').read_bytes(), old_codex)
 
+    def test_prefetched_revision_is_checked_under_lock(self):
+        commit = sync.git(self.repo, 'rev-parse', 'HEAD')
+        sync.git(self.repo, 'update-ref', 'refs/remotes/devbox-config/main', commit)
+        with patch.object(sync, 'git', wraps=sync.git) as calls:
+            report = sync.synchronize(self.repo, self.home, 'work-mac', fetched_commit=commit)
+            self.assertEqual(report['state'], 'current', report)
+            self.assertFalse(any(c.args[1] == 'fetch' for c in calls.call_args_list))
+        stale = sync.synchronize(self.repo, self.home, 'work-mac', fetched_commit='0' * 40)
+        self.assertEqual(stale['state'], 'needs-attention')
+        self.assertIn('revision changed', stale['reason'])
+
     def test_regular_sync_updates_mac_guidance_without_neovim_work(self):
         first = sync.synchronize(self.repo, self.home, 'work-mac', fetch=False)
         self.assertEqual(first['state'], 'current')

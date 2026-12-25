@@ -135,13 +135,15 @@ personal instruction files or setup pointers to client code for this workflow.
   failures, remaining sizes and reasons. Closing never authorizes deletion.
   Weekly reporting stays read-only.
 - **Keep shared state current.** Before substantial work and at handoff, read
-  and update the project's status record: timestamp, objective, owner/thread,
+  the relevant workstream and update the project's status record with the
+  timestamp, objective, owner/thread,
   active operation, PR/commit, deployment, next action, blocker, and approval
   boundaries. Keep the current record concise; update the relevant workstream
   instead of repeatedly appending completed history. Archive completed detail
   with a discoverable link. Distinguish historical reports from fresh verification.
-  Preserve
-  unfinished queued work in handoffs. Use one owner per production operation;
+  For large records, search by objective, owner and revision first. Read the
+  matching sections and shared approval boundaries. Preserve unfinished
+  queued work in handoffs. Use one owner per production operation and
   resolve competing ownership before mutation. Status is not a lock or approval.
 - **Reuse access knowledge.** Read Fleet's access docs and the private access
   map before asking for a new connection. Verify the named identity with a safe
@@ -170,6 +172,11 @@ balance projects with matching repository identities on connected hosts. Keep
 eligible machines on Normal during the trial. Check the selected host before
 starting an unregistered project or a scratch thread. Continue existing threads
 on their owning host. See Fleet's `docs/daily-workflow.md`.
+
+Before a heavy native build on a shared Mac, check current CPU use and swap
+activity. If the host is saturated, sequence your own builds and use the wait
+for lightweight checks. Limit compiler workers as well as the build driver
+when supported. Leave other sessions running.
 
 ## Terminals and command execution
 
