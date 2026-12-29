@@ -80,7 +80,8 @@ personal instruction files or setup pointers to client code for this workflow.
   tracker for client work. Keep employer details out of growth tools.
 - **Notion owns business context.** Growth studio is the only current growth
   page. Keep it readable in a few seconds: goal, decision, next step, rules for
-  picking an idea, and links to Income and Parked. Update those lines in place.
+  picking an idea, and links to Lunch Money and Parked. Update those lines in
+  place. Income is tracked only in Lunch Money; never recreate a Notion tracker.
   Do not add agent instructions, logs, research or new sections. Keep research
   and working notes in the Devbox growth record,
   `/home/ubuntu/.local/state/agent-workflow/growth/OPERATIONS.md`. Parked and
