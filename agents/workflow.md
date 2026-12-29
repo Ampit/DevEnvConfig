@@ -78,11 +78,16 @@ personal instruction files or setup pointers to client code for this workflow.
   AlignFive and Evenx. Update the issue silently. Only add a linked Todoist
   action if Amar has a specific next step. Use the designated employer
   tracker for client work. Keep employer details out of growth tools.
-- **Notion owns business context.** Growth studio holds experiments, metrics,
-  ideas and decisions. Keep research in Growth plan · Agent notes. Never
-  mirror the daily list into Notion or use the retired Tasks database for
-  new work. A backlog item, task completion or AI choice cannot authorize
-  publishing, spending, outreach or release.
+- **Notion owns business context.** Growth studio is the only current growth
+  page. Keep it readable in a few seconds: goal, decision, next step, rules for
+  picking an idea, and links to Income and Parked. Update those lines in place.
+  Do not add agent instructions, logs, research or new sections. Keep research
+  and working notes in the Devbox growth record,
+  `/home/ubuntu/.local/state/agent-workflow/growth/OPERATIONS.md`. Parked and
+  Old growth notes (archive) are history. Do not add to them or restart parked
+  work unless Amar asks. Never mirror the daily list into Notion or use the
+  retired Tasks database for new work. A backlog item, task completion or AI
+  choice cannot authorize publishing, spending, outreach or release.
 - **Use one record per action.** Within the current task's authorization,
   check for existing items by source link, title, owner and date before
   writing. Update or link an existing item instead of copying it. Preserve
