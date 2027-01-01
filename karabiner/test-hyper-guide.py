@@ -136,10 +136,10 @@ class LocalKeyboardTest(unittest.TestCase):
             keys = next(r for r in rules if r['description'].startswith('Dictation'))['manipulators']
             self.assertEqual(len(keys), 5)
             for m in keys:
-                self.assertEqual(m['to'][0], {'key_code': 'f20', 'modifiers': ['left_control', 'left_shift']})
+                self.assertEqual(m['to'][0], {'key_code': 'f19', 'modifiers': ['left_option', 'left_shift']})
                 self.assertEqual(len(m['to']), 2)
                 self.assertEqual(m['to_after_key_up'], [
-                    {'key_code': 'f20', 'modifiers': ['left_control', 'left_option', 'left_shift']}])
+                    {'key_code': 'f16', 'modifiers': ['left_option', 'left_shift']}])
             self.assertEqual([m['to'][1]['key_code'] for m in keys[:3]], [m['from']['key_code'] for m in keys[:3]])
             receiver = json.loads((target / 'command-receiver.json').read_text())
             chords = [(b['key'], tuple(sorted(b['receiverModifiers']))) for b in receiver]
