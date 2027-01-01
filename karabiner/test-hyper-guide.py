@@ -128,6 +128,23 @@ class LocalKeyboardTest(unittest.TestCase):
             self.assertEqual(held, set(signals) - {'skills','toggle','up','back'})
             self.assertIn({'key':'p','label':'Search skills'}, menu['root']['items'])
 
+    def test_dictation_signals_press_and_release_and_keeps_the_held_key(self):
+        with tempfile.TemporaryDirectory() as root:
+            result, target = generate(Path(root))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            rules = json.loads((target / 'karabiner.json').read_text())['profiles'][0]['complex_modifications']['rules']
+            keys = next(r for r in rules if r['description'].startswith('Dictation'))['manipulators']
+            self.assertEqual(len(keys), 5)
+            for m in keys:
+                self.assertEqual(m['to'][0], {'key_code': 'f20', 'modifiers': ['left_control', 'left_shift']})
+                self.assertEqual(len(m['to']), 2)
+                self.assertEqual(m['to_after_key_up'], [
+                    {'key_code': 'f20', 'modifiers': ['left_control', 'left_option', 'left_shift']}])
+            self.assertEqual([m['to'][1]['key_code'] for m in keys[:3]], [m['from']['key_code'] for m in keys[:3]])
+            receiver = json.loads((target / 'command-receiver.json').read_text())
+            chords = [(b['key'], tuple(sorted(b['receiverModifiers']))) for b in receiver]
+            self.assertEqual(len(chords), len(set(chords)))
+
     def test_malformed_removal_fails_before_writing_guide(self):
         with tempfile.TemporaryDirectory() as root:
             result, target = generate(Path(root), {'remove': ['o.h']})

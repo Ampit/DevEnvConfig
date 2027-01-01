@@ -27,6 +27,8 @@ function M.run(command)
   M.lastCommand = command
   if not command then return end
   if M.dryRun then return end
+  local dictation = command:match("^/usr/bin/open %-g 'hammerspoon://dictation%-(%a+)'$")
+  if dictation then return require('dictation')[dictation]() end
   require('pointer_navigation').keyboardSwitch()
   local name=command:match("^open %-a '([^'/]+)%.app'$")
   if name then

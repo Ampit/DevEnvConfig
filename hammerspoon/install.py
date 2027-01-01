@@ -11,7 +11,7 @@ parser.add_argument('--with-receiver', action='store_true', help='include the co
 args = parser.parse_args()
 source = Path(__file__).resolve().parent
 runtime = Path.home() / '.hammerspoon'
-names = ['init.lua', 'hyper_guide.lua', 'command_receiver.lua', 'directional_focus.lua', 'pointer_navigation.lua', 'app_overrides.lua']
+names = ['init.lua', 'hyper_guide.lua', 'command_receiver.lua', 'directional_focus.lua', 'pointer_navigation.lua', 'app_overrides.lua', 'dictation.lua']
 if args.guide_only:
     for name in names[2:]:
         if not (runtime / name).is_file():

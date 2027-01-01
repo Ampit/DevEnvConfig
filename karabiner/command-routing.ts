@@ -10,6 +10,18 @@ type CommandBinding = {
 
 const bindings: CommandBinding[] = [
   {
+    command: "/usr/bin/open -g 'hammerspoon://dictation-press'",
+    key: "f20",
+    modifiers: ["left_control", "left_shift"],
+    receiverModifiers: ["ctrl", "shift"]
+  },
+  {
+    command: "/usr/bin/open -g 'hammerspoon://dictation-release'",
+    key: "f20",
+    modifiers: ["left_control", "left_option", "left_shift"],
+    receiverModifiers: ["ctrl", "alt", "shift"]
+  },
+  {
     command: "open -a 'Grok Bot.app'",
     key: "f19",
     modifiers: ["left_control", "left_option", "left_shift"],

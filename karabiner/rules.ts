@@ -1,7 +1,30 @@
 import fs from "fs";
 import { routeCommands } from "./command-routing";
-import { KarabinerRules } from "./types";
+import { From, KarabinerRules, KeyCode, Manipulator, To } from "./types";
 import { createHyperSubLayers, app, open, windowManagement } from "./utils";
+
+const chord = (...keys: KeyCode[]): From => ({
+  simultaneous: keys.map((key_code) => ({ key_code })),
+  simultaneous_options: {
+    key_down_order: "insensitive",
+    detect_key_down_uninterruptedly: true,
+  },
+  modifiers: { optional: ["any"] },
+});
+
+// Hex hears raw keys on both Macs, so the focused Mac gets separate press and
+// release signals. The held key still passes through for its other shortcuts.
+const dictationKey = (from: From, held: To): Manipulator => ({
+  type: "basic",
+  from,
+  to: [
+    { shell_command: "/usr/bin/open -g 'hammerspoon://dictation-press'" },
+    held,
+  ],
+  to_after_key_up: [
+    { shell_command: "/usr/bin/open -g 'hammerspoon://dictation-release'" },
+  ],
+});
 
 const rules: KarabinerRules[] = [
   {
@@ -46,29 +69,17 @@ const rules: KarabinerRules[] = [
     ],
   },
   {
-    description: "Dictation: Control + Command -> Fn (for Superwhisper)",
+    description: "Dictation: signal the focused Mac (hold, or double-tap to lock)",
     manipulators: [
-      {
-        type: "basic",
-        from: {
-          simultaneous: [
-            { key_code: "left_control" },
-            { key_code: "left_command" },
-          ],
-          simultaneous_options: {
-            key_down_order: "insensitive",
-            detect_key_down_uninterruptedly: true,
-          },
-          modifiers: {
-            optional: ["any"],
-          },
-        },
-        to: [
-          {
-            key_code: "fn",
-          },
-        ],
-      },
+      dictationKey({ key_code: "fn" }, { key_code: "fn" }),
+      dictationKey({ key_code: "right_option" }, { key_code: "right_option" }),
+      dictationKey({ key_code: "right_command" }, { key_code: "right_command" }),
+      dictationKey(chord("left_control", "left_option"), {
+        key_code: "left_option",
+        modifiers: ["left_control"],
+      }),
+      // The key beside Control is Command on a Windows-layout keyboard.
+      dictationKey(chord("left_control", "left_command"), { key_code: "fn" }),
     ],
   },
   // Define the Hyper key itself

@@ -50,6 +50,12 @@ Hyper + V is the Arrows & scrolling layer: H/J/K/L sends left/down/up/right, U/I
 
 App, window, and Raycast commands use the shared receiver. Guide and Skills signals use separate reserved chords defined in `hyper-guide.py` and decoded from the generated menu by the focused Mac. Existing ordinary keystrokes, mouse and media outputs remain unchanged.
 
+### Dictation
+
+Hold Fn, Right Option, Right Command, Left Control + Left Option or Left Control + Left Command to dictate. Double-tap to keep recording, then tap once to finish. Esc discards. Pressing another key while holding, such as Right Command + C, discards the recording and performs the shortcut.
+
+Karabiner sends separate press and release signals, and `../hammerspoon/dictation.lua` runs `hex dictation` on the focused Mac. Keep `dictation_hotkey`, `second_dictation_hotkey` and `extra_dictation_hotkeys` unset in Hex on both Macs. Hex hears keys on the keyboard's Mac even while Universal Control sends them to the other one, so any Hex shortcut records on both.
+
 ## Update both Macs
 
 Keep the command/key registry identical on both Macs: different dictionaries can dispatch the wrong action. Add new commands to `command-routing.ts` when adding definitions in `rules.ts` or `utils.ts`. The build rejects unmapped commands and unused registry entries.
