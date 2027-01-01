@@ -110,6 +110,8 @@ __pycache__/
 /grokbot/notify.env
 /higgsfield/config.json
 /higgsfield/credentials.json
+/higgsfield/credentials.json.lock
+/browse/settings.json
 /opencode/opencode.json
 /opencode/skills/hex/
 /opencode/service.json
