@@ -53,7 +53,7 @@ missing release closes after 15 seconds without a layer change.
 
 Both Macs need the same signal map. Karabiner waits for a 500 ms hold
 before sending guide events. A quick app shortcut sends only its action.
-The guide uses F13–F20 with a single modifier to avoid the dictation chord. Hammerspoon consumes them
+The guide uses F13–F19 with a single modifier to avoid the dictation chord. Hammerspoon consumes them
 before ordinary key handling. The guide and palette use the same receiver,
 so the navigation layer stays silent while searching. Rebuild and reload both
 Macs together. Test physical input in each direction because local injection

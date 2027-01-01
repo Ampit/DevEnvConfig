@@ -172,18 +172,6 @@ const bindings: CommandBinding[] = [
     ]
   },
   {
-    "command": "open -a 'Firefox.app'",
-    "key": "f13",
-    "modifiers": [
-      "left_command",
-      "left_shift"
-    ],
-    "receiverModifiers": [
-      "cmd",
-      "shift"
-    ]
-  },
-  {
     "command": "open -a 'Rex Beta.app'",
     "key": "f14",
     "modifiers": [
@@ -246,18 +234,6 @@ const bindings: CommandBinding[] = [
   {
     "command": "open -a 'Obsidian.app'",
     "key": "f19",
-    "modifiers": [
-      "left_command",
-      "left_shift"
-    ],
-    "receiverModifiers": [
-      "cmd",
-      "shift"
-    ]
-  },
-  {
-    "command": "open -a 'PgAdmin 4.app'",
-    "key": "f20",
     "modifiers": [
       "left_command",
       "left_shift"
@@ -352,20 +328,6 @@ const bindings: CommandBinding[] = [
     ]
   },
   {
-    "command": "open -a 'Warp.app'",
-    "key": "f20",
-    "modifiers": [
-      "left_command",
-      "left_option",
-      "left_shift"
-    ],
-    "receiverModifiers": [
-      "cmd",
-      "alt",
-      "shift"
-    ]
-  },
-  {
     "command": "open -a 'Webull Desktop.app'",
     "key": "f16",
     "modifiers": [
@@ -411,10 +373,12 @@ const bindings: CommandBinding[] = [
     "command": "open -a 'zoom.us.app'",
     "key": "f15",
     "modifiers": [
-      "left_shift"
+      "left_control",
+      "left_option"
     ],
     "receiverModifiers": [
-      "shift"
+      "ctrl",
+      "alt"
     ]
   },
   {
@@ -645,14 +609,14 @@ const bindings: CommandBinding[] = [
   },
   {
     "command": "osascript -e 'tell application \"System Events\" to set visible of every process to true'",
-    "key": "f20",
+    "key": "f13",
     "modifiers": [
-      "left_control",
-      "left_option"
+      "left_command",
+      "left_shift"
     ],
     "receiverModifiers": [
-      "ctrl",
-      "alt"
+      "cmd",
+      "shift"
     ]
   },
   {
@@ -679,6 +643,7 @@ const bindings: CommandBinding[] = [
 
 export function routeCommands(rules: KarabinerRules[]): KarabinerRules[] {
   for (const binding of bindings) {
+    if (binding.key === "f20") throw new Error("F20 is unavailable: a Caps Lock Hyper Key remap intercepts it");
     if (!/^f(1[3-9]|20)$/.test(binding.key)) {
       throw new Error("Receiver keys must use F13-F20 to avoid media-key translation");
     }

@@ -21,11 +21,12 @@ labels={'spacebar':'Pomodoro','h':'Pointer left','j':'Pointer down','k':'Pointer
 friendly={'volume_increment':'Volume up','volume_decrement':'Volume down','display_brightness_increment':'Brightness up','display_brightness_decrement':'Brightness down','play_or_pause':'Play / pause','fastforward':'Next track','rewind':'Previous track','left_arrow':'Left','right_arrow':'Right','up_arrow':'Up','down_arrow':'Down','page_down':'Page down','page_up':'Page up'}
 # Explicit slots must match on both Macs, even when a local shortcut is omitted.
 # Only one layer can be held, so all layers share the return-to-root signal.
+# F20 is off limits: a Caps Lock Hyper Key remap intercepts it.
 # Stay out of the Command + Control dictation chord, including transient presses.
 slots = {
- 'left_option': {13:'down',14:'up',15:'back',16:'o',17:'i',18:'w',19:'b',20:'s'},
- 'left_control': {14:'v',15:'c',17:'r',18:'d',19:'f',20:'skills'},
- 'left_shift': {20:'toggle'},
+ 'left_option': {13:'down',14:'up',15:'back',16:'o',17:'i',18:'w',19:'b'},
+ 'left_control': {14:'v',15:'c',17:'r',18:'d',19:'f'},
+ 'left_shift': {13:'toggle',14:'skills',15:'s'},
 }
 signals = {action: {'key_code':f'f{index}','modifiers':[modifier],'repeat':False}
            for modifier, keys in slots.items() for index, action in keys.items()}

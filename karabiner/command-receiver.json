@@ -182,18 +182,6 @@
     ]
   },
   {
-    "command": "open -a 'Firefox.app'",
-    "key": "f13",
-    "modifiers": [
-      "left_command",
-      "left_shift"
-    ],
-    "receiverModifiers": [
-      "cmd",
-      "shift"
-    ]
-  },
-  {
     "command": "open -a 'Rex Beta.app'",
     "key": "f14",
     "modifiers": [
@@ -256,18 +244,6 @@
   {
     "command": "open -a 'Obsidian.app'",
     "key": "f19",
-    "modifiers": [
-      "left_command",
-      "left_shift"
-    ],
-    "receiverModifiers": [
-      "cmd",
-      "shift"
-    ]
-  },
-  {
-    "command": "open -a 'PgAdmin 4.app'",
-    "key": "f20",
     "modifiers": [
       "left_command",
       "left_shift"
@@ -362,20 +338,6 @@
     ]
   },
   {
-    "command": "open -a 'Warp.app'",
-    "key": "f20",
-    "modifiers": [
-      "left_command",
-      "left_option",
-      "left_shift"
-    ],
-    "receiverModifiers": [
-      "cmd",
-      "alt",
-      "shift"
-    ]
-  },
-  {
     "command": "open -a 'Webull Desktop.app'",
     "key": "f16",
     "modifiers": [
@@ -421,10 +383,12 @@
     "command": "open -a 'zoom.us.app'",
     "key": "f15",
     "modifiers": [
-      "left_shift"
+      "left_control",
+      "left_option"
     ],
     "receiverModifiers": [
-      "shift"
+      "ctrl",
+      "alt"
     ]
   },
   {
@@ -655,14 +619,14 @@
   },
   {
     "command": "osascript -e 'tell application \"System Events\" to set visible of every process to true'",
-    "key": "f20",
+    "key": "f13",
     "modifiers": [
-      "left_control",
-      "left_option"
+      "left_command",
+      "left_shift"
     ],
     "receiverModifiers": [
-      "ctrl",
-      "alt"
+      "cmd",
+      "shift"
     ]
   },
   {

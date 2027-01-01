@@ -56,7 +56,7 @@ Hold Fn, Right Option, Right Command, Left Control + Left Option or Left Control
 
 Karabiner sends separate press and release signals, and `../hammerspoon/dictation.lua` runs `hex dictation` on the focused Mac. In Hex on both Macs, keep `second_dictation_hotkey` at `none` and `extra_dictation_hotkeys` at `[]`. Hex requires a `dictation_hotkey`, so park it on `control+option+shift+command+f16`, which nothing sends. Hex hears keys on the keyboard's Mac even while Universal Control sends them to the other one, so any Hex shortcut records on both.
 
-Do not use F20 for these signals. With Caps Lock remapped to F20 for a Hyper Key, as on Personal Mac, F20 arrives as bare modifiers and never reaches Hammerspoon.
+Do not use F20 for any signal. With Caps Lock remapped to F20 for a Hyper Key, as on Personal Mac, F20 arrives as bare modifiers and never reaches Hammerspoon.
 
 ## Update both Macs
 
